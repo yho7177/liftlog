@@ -28,6 +28,7 @@ export const routes: RouteObject[] = [
           { path: 'workouts', element: <WorkoutsPage /> },
           { path: 'workouts/new', element: <WorkoutFormPage /> },
           { path: 'workouts/:id', element: <WorkoutFormPage /> },
+          { path: 'exercises', element: <ExerciseDetailPage /> },
           { path: 'exercises/:id', element: <ExerciseDetailPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
