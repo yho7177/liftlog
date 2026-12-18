@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -40,6 +41,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         ErrorCode code = ErrorCode.INVALID_INPUT;
         var fieldError = new ErrorResponse.FieldError(e.getName(), "형식이 올바르지 않습니다.");
+        return respond(new ErrorResponse(code.name(), code.getMessage(), List.of(fieldError)));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException e) {
+        ErrorCode code = ErrorCode.INVALID_INPUT;
+        var fieldError = new ErrorResponse.FieldError(e.getParameterName(), "필수 값입니다.");
         return respond(new ErrorResponse(code.name(), code.getMessage(), List.of(fieldError)));
     }
 
