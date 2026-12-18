@@ -36,7 +36,7 @@ CREATE TABLE workout_exercises (
     workout_id  BIGINT  NOT NULL REFERENCES workouts (id) ON DELETE CASCADE,
     exercise_id BIGINT  NOT NULL REFERENCES exercises (id),
     order_no    INTEGER NOT NULL,
-    UNIQUE (workout_id, order_no)
+    UNIQUE (workout_id, order_no) DEFERRABLE INITIALLY DEFERRED
 );
 
 CREATE TABLE workout_sets (
@@ -45,5 +45,5 @@ CREATE TABLE workout_sets (
     set_no              INTEGER       NOT NULL,
     weight_kg           NUMERIC(6, 2) NOT NULL CHECK (weight_kg >= 0),
     reps                INTEGER       NOT NULL CHECK (reps > 0),
-    UNIQUE (workout_exercise_id, set_no)
+    UNIQUE (workout_exercise_id, set_no) DEFERRABLE INITIALLY DEFERRED
 );

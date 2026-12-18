@@ -80,3 +80,10 @@ docker compose up -d db
 cd backend && ./gradlew bootRun
 cd frontend && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
 ```
+
+### 테스트
+
+```bash
+cd backend && ./gradlew test    # Testcontainers PostgreSQL 사용, Docker 필요
+cd frontend && npm test
+```
