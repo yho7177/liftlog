@@ -1,0 +1,22 @@
+-- Built-in exercises (owner_id NULL)
+INSERT INTO exercises (name, body_part) VALUES
+    ('벤치프레스', 'CHEST'),
+    ('인클라인 덤벨 프레스', 'CHEST'),
+    ('푸시업', 'CHEST'),
+    ('데드리프트', 'BACK'),
+    ('바벨 로우', 'BACK'),
+    ('랫 풀다운', 'BACK'),
+    ('풀업', 'BACK'),
+    ('오버헤드 프레스', 'SHOULDERS'),
+    ('사이드 레터럴 레이즈', 'SHOULDERS'),
+    ('스쿼트', 'LEGS'),
+    ('레그 프레스', 'LEGS'),
+    ('루마니안 데드리프트', 'LEGS'),
+    ('런지', 'LEGS'),
+    ('바벨 컬', 'ARMS'),
+    ('트라이셉스 푸시다운', 'ARMS'),
+    ('플랭크', 'CORE'),
+    ('행잉 레그 레이즈', 'CORE'),
+    ('러닝', 'CARDIO'),
+    ('로잉 머신', 'CARDIO'),
+    ('케틀벨 스윙', 'FULL_BODY');
