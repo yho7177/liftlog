@@ -1,7 +1,7 @@
 # ERD
 
 운동 세션(workouts) → 종목(workout_exercises) → 세트(workout_sets) 3단 구조.
-스키마 정의: [`V1__init_schema.sql`](../backend/src/main/resources/db/migration/V1__init_schema.sql)
+스키마 정의: [`db/migration`](../backend/src/main/resources/db/migration)
 
 ```mermaid
 erDiagram
@@ -10,6 +10,7 @@ erDiagram
     workouts ||--|{ workout_exercises : "포함"
     exercises ||--o{ workout_exercises : "사용됨"
     workout_exercises ||--|{ workout_sets : "세트"
+    users ||--o{ refresh_tokens : "세션"
 
     users {
         bigint id PK
@@ -42,6 +43,13 @@ erDiagram
         bigint exercise_id FK
         int order_no
     }
+    refresh_tokens {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash UK "SHA-256"
+        timestamptz expires_at
+        timestamptz created_at
+    }
     workout_sets {
         bigint id PK
         bigint workout_exercise_id FK
@@ -58,3 +66,5 @@ erDiagram
 - 기본 종목과 사용자 정의 종목을 `exercises.owner_id` NULL 여부로 구분
 - 볼륨 = Σ(weight_kg × reps), 추정 1RM = weight × (1 + reps / 30) (Epley)
 - 세션, 종목, 세트를 단일 요청, 단일 트랜잭션으로 저장
+- 종목, 세트 순번 유니크 제약은 `DEFERRABLE INITIALLY DEFERRED`: 전체 교체 시 삭제 전 삽입 순서와 무관하게 커밋 시점에 검증
+- Refresh 토큰은 원문 대신 SHA-256 해시 저장, 재발급 시 회전

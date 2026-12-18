@@ -43,6 +43,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty 'openapi.export', System.getProperty('openapi.export', 'false')
+    inputs.file('../docs/openapi.yaml')
     testLogging {
         events 'passed', 'skipped', 'failed'
         exceptionFormat 'full'

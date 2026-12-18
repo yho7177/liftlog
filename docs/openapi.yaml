@@ -1,335 +1,727 @@
 openapi: 3.1.0
 info:
+  description: Liftlog 운동 기록 대시보드 REST API
   title: Liftlog API
   version: 0.1.0
-  description: Liftlog 운동 기록 대시보드 REST API
 servers:
-  - url: http://localhost:8080
+- url: /
 security:
-  - bearerAuth: []
+- bearerAuth: []
 paths:
-  /api/auth/signup:
-    post:
-      tags: [auth]
-      summary: 회원가입
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SignupRequest' }
-      responses:
-        '201': { description: 가입 완료, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
-        '409': { $ref: '#/components/responses/Error' }
   /api/auth/login:
     post:
-      tags: [auth]
-      summary: 로그인 (Refresh 토큰은 HttpOnly 쿠키로 내려줌)
-      security: []
+      operationId: login
       requestBody:
-        required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/LoginRequest' }
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
-        '401': { $ref: '#/components/responses/Error' }
-  /api/auth/refresh:
-    post:
-      tags: [auth]
-      summary: Access 토큰 재발급 (Refresh 쿠키 사용)
-      security: []
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
-        '401': { $ref: '#/components/responses/Error' }
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      summary: 로그인 (Refresh 토큰은 HttpOnly 쿠키로 발급)
+      tags:
+      - auth
   /api/auth/logout:
     post:
-      tags: [auth]
-      summary: 로그아웃 (Refresh 쿠키 삭제)
+      operationId: logout
+      parameters:
+      - in: cookie
+        name: refresh_token
+        required: false
+        schema:
+          type: string
       responses:
-        '204': { description: 완료 }
-  /api/me:
-    get:
-      tags: [user]
-      summary: 내 정보
+        "200":
+          description: OK
+      summary: 로그아웃
+      tags:
+      - auth
+  /api/auth/refresh:
+    post:
+      operationId: refresh
+      parameters:
+      - in: cookie
+        name: refresh_token
+        required: false
+        schema:
+          type: string
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
-    patch:
-      tags: [user]
-      summary: 닉네임, 단위 변경
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      summary: Access 토큰 재발급 (Refresh 토큰 회전)
+      tags:
+      - auth
+  /api/auth/signup:
+    post:
+      operationId: signup
       requestBody:
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UpdateUserRequest' }
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+        required: true
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      summary: 회원가입
+      tags:
+      - auth
   /api/exercises:
     get:
-      tags: [exercise]
-      summary: 종목 검색 (기본 종목 + 내 종목)
+      operationId: search
       parameters:
-        - { name: q, in: query, schema: { type: string } }
-        - { name: bodyPart, in: query, schema: { $ref: '#/components/schemas/BodyPart' } }
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: bodyPart
+        required: false
+        schema:
+          type: string
+          enum:
+          - CHEST
+          - BACK
+          - SHOULDERS
+          - LEGS
+          - ARMS
+          - CORE
+          - CARDIO
+          - FULL_BODY
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Exercise' } } } } }
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExerciseResponse"
+          description: OK
+      summary: 종목 검색 (기본 종목 + 내 종목)
+      tags:
+      - exercise
     post:
-      tags: [exercise]
-      summary: 내 종목 추가
+      operationId: create_1
       requestBody:
-        required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/CreateExerciseRequest' }
+            schema:
+              $ref: "#/components/schemas/CreateExerciseRequest"
+        required: true
       responses:
-        '201': { description: 생성, content: { application/json: { schema: { $ref: '#/components/schemas/Exercise' } } } }
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseResponse"
+          description: Created
+      summary: 내 종목 추가
+      tags:
+      - exercise
   /api/exercises/{id}/progress:
     get:
-      tags: [exercise]
-      summary: 종목별 날짜별 최고 무게, 추정 1RM 추이
+      operationId: progress
       parameters:
-        - { $ref: '#/components/parameters/Id' }
-        - { name: range, in: query, schema: { type: string, enum: [1m, 3m, 1y], default: 3m } }
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ProgressPoint' } } } } }
-  /api/workouts:
-    get:
-      tags: [workout]
-      summary: 기록 목록 (커서 페이징, 최신순)
-      parameters:
-        - { name: cursor, in: query, schema: { type: integer, format: int64 } }
-        - { name: size, in: query, schema: { type: integer, default: 20, maximum: 50 } }
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutPage' } } } }
-    post:
-      tags: [workout]
-      summary: 운동 기록 저장 (세션 + 종목 + 세트 일괄)
-      requestBody:
+      - in: path
+        name: id
         required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: range
+        required: false
+        schema:
+          type: string
+          default: 3m
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressPoint"
+          description: OK
+      summary: "종목별 날짜별 최고 무게, 추정 1RM 추이"
+      tags:
+      - stats
+  /api/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+          description: OK
+      summary: 내 정보
+      tags:
+      - user
+    patch:
+      operationId: update_1
+      requestBody:
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/WorkoutRequest' }
-      responses:
-        '201': { description: 생성, content: { application/json: { schema: { $ref: '#/components/schemas/Workout' } } } }
-        '400': { $ref: '#/components/responses/Error' }
-  /api/workouts/{id}:
-    parameters:
-      - { $ref: '#/components/parameters/Id' }
-    get:
-      tags: [workout]
-      summary: 기록 상세
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Workout' } } } }
-        '404': { $ref: '#/components/responses/Error' }
-    put:
-      tags: [workout]
-      summary: 기록 전체 수정
-      requestBody:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
         required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/WorkoutRequest' }
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Workout' } } } }
-    delete:
-      tags: [workout]
-      summary: 기록 삭제
-      responses:
-        '204': { description: 삭제됨 }
-  /api/stats/summary:
-    get:
-      tags: [stats]
-      summary: 기간 요약 (운동 횟수, 총 볼륨, 연속 운동일, 최근 PR)
-      parameters:
-        - { $ref: '#/components/parameters/From' }
-        - { $ref: '#/components/parameters/To' }
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/StatsSummary' } } } }
-  /api/stats/volume:
-    get:
-      tags: [stats]
-      summary: 주간 또는 월간 볼륨 추이
-      parameters:
-        - { name: period, in: query, schema: { type: string, enum: [week, month], default: week } }
-        - { $ref: '#/components/parameters/From' }
-        - { $ref: '#/components/parameters/To' }
-      responses:
-        '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/VolumePoint' } } } } }
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+          description: OK
+      summary: "닉네임, 단위 변경"
+      tags:
+      - user
   /api/stats/body-parts:
     get:
-      tags: [stats]
-      summary: 부위별 볼륨 비중
+      operationId: bodyParts
       parameters:
-        - { $ref: '#/components/parameters/From' }
-        - { $ref: '#/components/parameters/To' }
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/BodyPartShare' } } } } }
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BodyPartShare"
+          description: OK
+      summary: 부위별 볼륨 비중
+      tags:
+      - stats
   /api/stats/heatmap:
     get:
-      tags: [stats]
-      summary: 날짜별 운동량 (캘린더 히트맵)
+      operationId: heatmap
       parameters:
-        - { name: year, in: query, required: true, schema: { type: integer } }
+      - in: query
+        name: year
+        required: true
+        schema:
+          type: integer
+          format: int32
+          maximum: 2100
+          minimum: 2000
       responses:
-        '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/HeatmapDay' } } } } }
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapDay"
+          description: OK
+      summary: 날짜별 운동량 (캘린더 히트맵)
+      tags:
+      - stats
+  /api/stats/summary:
+    get:
+      operationId: summary
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+          description: OK
+      summary: "기간 요약 (운동 횟수, 총 볼륨, 연속 운동일, 최근 PR)"
+      tags:
+      - stats
+  /api/stats/volume:
+    get:
+      operationId: volume
+      parameters:
+      - in: query
+        name: period
+        required: false
+        schema:
+          type: string
+          default: week
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VolumePoint"
+          description: OK
+      summary: 주간 또는 월간 볼륨 추이 (빈 구간은 0)
+      tags:
+      - stats
+  /api/workouts:
+    get:
+      operationId: list
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutPage"
+          description: OK
+      summary: "기록 목록 (커서 페이징, 최신순)"
+      tags:
+      - workout
+    post:
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDetail"
+          description: Created
+      summary: 운동 기록 저장 (세션 + 종목 + 세트 일괄)
+      tags:
+      - workout
+  /api/workouts/{id}:
+    delete:
+      operationId: delete
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+      summary: 기록 삭제
+      tags:
+      - workout
+    get:
+      operationId: get
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDetail"
+          description: OK
+      summary: 기록 상세
+      tags:
+      - workout
+    put:
+      operationId: update
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDetail"
+          description: OK
+      summary: 기록 전체 수정
+      tags:
+      - workout
 components:
-  securitySchemes:
-    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
-  parameters:
-    Id: { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-    From: { name: from, in: query, required: true, schema: { type: string, format: date } }
-    To: { name: to, in: query, required: true, schema: { type: string, format: date } }
-  responses:
-    Error:
-      description: 오류
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
-    BodyPart:
-      type: string
-      enum: [CHEST, BACK, SHOULDERS, LEGS, ARMS, CORE, CARDIO, FULL_BODY]
-    Unit:
-      type: string
-      enum: [KG, LB]
-    SignupRequest:
+    BodyPartShare:
       type: object
-      required: [email, password, nickname]
       properties:
-        email: { type: string, format: email }
-        password: { type: string, minLength: 8, maxLength: 64 }
-        nickname: { type: string, minLength: 1, maxLength: 50 }
+        bodyPart:
+          type: string
+          enum:
+          - CHEST
+          - BACK
+          - SHOULDERS
+          - LEGS
+          - ARMS
+          - CORE
+          - CARDIO
+          - FULL_BODY
+        ratio:
+          type: number
+          format: double
+        volumeKg:
+          type: number
+    CreateExerciseRequest:
+      type: object
+      properties:
+        bodyPart:
+          type: string
+          enum:
+          - CHEST
+          - BACK
+          - SHOULDERS
+          - LEGS
+          - ARMS
+          - CORE
+          - CARDIO
+          - FULL_BODY
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - bodyPart
+      - name
+    ExerciseDetail:
+      type: object
+      properties:
+        exercise:
+          $ref: "#/components/schemas/ExerciseInfo"
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetDetail"
+    ExerciseEntryRequest:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+          format: int64
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetRequest"
+          maxItems: 50
+          minItems: 0
+      required:
+      - exerciseId
+      - sets
+    ExerciseInfo:
+      type: object
+      properties:
+        bodyPart:
+          type: string
+          enum:
+          - CHEST
+          - BACK
+          - SHOULDERS
+          - LEGS
+          - ARMS
+          - CORE
+          - CARDIO
+          - FULL_BODY
+        custom:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    ExerciseResponse:
+      type: object
+      properties:
+        bodyPart:
+          type: string
+          enum:
+          - CHEST
+          - BACK
+          - SHOULDERS
+          - LEGS
+          - ARMS
+          - CORE
+          - CARDIO
+          - FULL_BODY
+        custom:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    HeatmapDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        volumeKg:
+          type: number
     LoginRequest:
       type: object
-      required: [email, password]
       properties:
-        email: { type: string, format: email }
-        password: { type: string }
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    PersonalRecord:
+      type: object
+      properties:
+        achievedAt:
+          type: string
+          format: date
+        exerciseId:
+          type: integer
+          format: int64
+        exerciseName:
+          type: string
+        weightKg:
+          type: number
+    ProgressPoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        estimatedOneRepMaxKg:
+          type: number
+        maxWeightKg:
+          type: number
+    SetDetail:
+      type: object
+      properties:
+        reps:
+          type: integer
+          format: int32
+        setNo:
+          type: integer
+          format: int32
+        weightKg:
+          type: number
+    SetRequest:
+      type: object
+      properties:
+        reps:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+          maximum: 1000
+        weightKg:
+          type: number
+          maximum: 9999.99
+          minimum: 0
+      required:
+      - reps
+      - weightKg
+    SignupRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          minLength: 0
+        nickname:
+          type: string
+          maxLength: 50
+          minLength: 0
+        password:
+          type: string
+          maxLength: 64
+          minLength: 8
+      required:
+      - email
+      - nickname
+      - password
+    Summary:
+      type: object
+      properties:
+        latestPr:
+          $ref: "#/components/schemas/PersonalRecord"
+        streakDays:
+          type: integer
+          format: int32
+        totalVolumeKg:
+          type: number
+        workoutCount:
+          type: integer
+          format: int64
     TokenResponse:
       type: object
-      required: [accessToken, expiresIn]
       properties:
-        accessToken: { type: string }
-        expiresIn: { type: integer, description: 초 단위 }
-    User:
-      type: object
-      required: [id, email, nickname, unit]
-      properties:
-        id: { type: integer, format: int64 }
-        email: { type: string }
-        nickname: { type: string }
-        unit: { $ref: '#/components/schemas/Unit' }
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
     UpdateUserRequest:
       type: object
       properties:
-        nickname: { type: string, maxLength: 50 }
-        unit: { $ref: '#/components/schemas/Unit' }
-    Exercise:
+        nickname:
+          type: string
+          maxLength: 50
+          minLength: 1
+          pattern: .*\S.*
+        unit:
+          type: string
+          enum:
+          - KG
+          - LB
+    UserResponse:
       type: object
-      required: [id, name, bodyPart, custom]
       properties:
-        id: { type: integer, format: int64 }
-        name: { type: string }
-        bodyPart: { $ref: '#/components/schemas/BodyPart' }
-        custom: { type: boolean, description: 내가 만든 종목 여부 }
-    CreateExerciseRequest:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nickname:
+          type: string
+        unit:
+          type: string
+          enum:
+          - KG
+          - LB
+    VolumePoint:
       type: object
-      required: [name, bodyPart]
       properties:
-        name: { type: string, maxLength: 100 }
-        bodyPart: { $ref: '#/components/schemas/BodyPart' }
-    WorkoutSet:
+        periodStart:
+          type: string
+          format: date
+        volumeKg:
+          type: number
+    WorkoutDetail:
       type: object
-      required: [setNo, weightKg, reps]
       properties:
-        setNo: { type: integer, minimum: 1 }
-        weightKg: { type: number, minimum: 0 }
-        reps: { type: integer, minimum: 1 }
-    WorkoutExerciseRequest:
-      type: object
-      required: [exerciseId, sets]
-      properties:
-        exerciseId: { type: integer, format: int64 }
-        sets: { type: array, minItems: 1, items: { $ref: '#/components/schemas/WorkoutSet' } }
-    WorkoutRequest:
-      type: object
-      required: [performedAt, exercises]
-      properties:
-        performedAt: { type: string, format: date }
-        memo: { type: string, maxLength: 500 }
-        durationMin: { type: integer, minimum: 0 }
-        exercises: { type: array, minItems: 1, items: { $ref: '#/components/schemas/WorkoutExerciseRequest' } }
-    Workout:
-      type: object
-      required: [id, performedAt, exercises, totalVolumeKg]
-      properties:
-        id: { type: integer, format: int64 }
-        performedAt: { type: string, format: date }
-        memo: { type: string }
-        durationMin: { type: integer }
-        totalVolumeKg: { type: number }
+        durationMin:
+          type: integer
+          format: int32
         exercises:
           type: array
           items:
-            type: object
-            required: [exercise, sets]
-            properties:
-              exercise: { $ref: '#/components/schemas/Exercise' }
-              sets: { type: array, items: { $ref: '#/components/schemas/WorkoutSet' } }
+            $ref: "#/components/schemas/ExerciseDetail"
+        id:
+          type: integer
+          format: int64
+        memo:
+          type: string
+        performedAt:
+          type: string
+          format: date
+        totalVolumeKg:
+          type: number
     WorkoutPage:
       type: object
-      required: [items, nextCursor]
       properties:
-        items: { type: array, items: { $ref: '#/components/schemas/Workout' } }
-        nextCursor: { type: [integer, 'null'], format: int64 }
-    StatsSummary:
-      type: object
-      required: [workoutCount, totalVolumeKg, streakDays]
-      properties:
-        workoutCount: { type: integer }
-        totalVolumeKg: { type: number }
-        streakDays: { type: integer, description: 오늘 기준 연속 운동일 }
-        latestPr:
-          type: [object, 'null']
-          properties:
-            exerciseName: { type: string }
-            weightKg: { type: number }
-            achievedAt: { type: string, format: date }
-    VolumePoint:
-      type: object
-      required: [periodStart, volumeKg]
-      properties:
-        periodStart: { type: string, format: date }
-        volumeKg: { type: number }
-    BodyPartShare:
-      type: object
-      required: [bodyPart, volumeKg, ratio]
-      properties:
-        bodyPart: { $ref: '#/components/schemas/BodyPart' }
-        volumeKg: { type: number }
-        ratio: { type: number, description: 0~1 }
-    HeatmapDay:
-      type: object
-      required: [date, volumeKg]
-      properties:
-        date: { type: string, format: date }
-        volumeKg: { type: number }
-    ProgressPoint:
-      type: object
-      required: [date, maxWeightKg, estimatedOneRepMaxKg]
-      properties:
-        date: { type: string, format: date }
-        maxWeightKg: { type: number }
-        estimatedOneRepMaxKg: { type: number }
-    ErrorResponse:
-      type: object
-      required: [code, message]
-      properties:
-        code: { type: string, example: WORKOUT_NOT_FOUND }
-        message: { type: string }
-        fieldErrors:
+        items:
           type: array
           items:
-            type: object
-            properties:
-              field: { type: string }
-              reason: { type: string }
+            $ref: "#/components/schemas/WorkoutDetail"
+        nextCursor:
+          type: integer
+          format: int64
+    WorkoutRequest:
+      type: object
+      properties:
+        durationMin:
+          type: integer
+          format: int32
+          maximum: 1440
+          minimum: 0
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseEntryRequest"
+          maxItems: 30
+          minItems: 0
+        memo:
+          type: string
+          maxLength: 500
+          minLength: 0
+        performedAt:
+          type: string
+          format: date
+      required:
+      - exercises
+      - performedAt
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

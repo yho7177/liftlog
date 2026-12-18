@@ -16,7 +16,7 @@
 | 영역 | 사용 기술 |
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Form, Zod, Tailwind CSS, Recharts |
-| Backend | Java 21, Spring Boot 4.2, Spring Data JPA, Flyway, PostgreSQL, springdoc-openapi |
+| Backend | Java 21, Spring Boot 4.2, Spring Security (OAuth2 Resource Server), Spring Data JPA, JdbcClient, Flyway, PostgreSQL, springdoc-openapi |
 | Test | Vitest, Testing Library, MSW, JUnit 5, Testcontainers |
 | Infra | Vercel, Render (Docker), Neon (PostgreSQL), GitHub Actions |
 
@@ -41,13 +41,33 @@ flowchart LR
 | 무게 단위 | DB는 kg 고정, lb는 화면 변환 | 통계 집계 시 단위 혼재 방지 |
 | 목록 페이징 | 커서 기반 | 무한 스크롤 중 신규 기록 추가 시 중복, 누락 방지 |
 | 인증 토큰 | Access: JWT(HS256, 30분), Refresh: 불투명 토큰(14일, HttpOnly 쿠키) | Refresh 토큰은 SHA-256 해시만 저장, 재발급 시 회전해 탈취 토큰 재사용 차단 |
+| 통계 집계 | JdbcClient 네이티브 SQL | `generate_series`(빈 구간 채움), 윈도 함수(PR 판정) 등 PostgreSQL 기능 활용, JPA는 쓰기 모델에 집중 |
+| 조회 모델 | 트랜잭션 안에서 응답 모델 생성 | OSIV 비활성화 상태에서 지연 로딩 예외 방지, 엔티티의 API 노출 차단 |
 | 스키마 관리 | Flyway | 스키마 변경 이력 추적, 운영 DB와 로컬 DB 일치 |
-| API 계약 | OpenAPI 3.1 명세 선 작성 | 프론트 타입 생성, 백엔드 구현 전 화면 개발 병행 |
+| API 계약 | springdoc 생성 명세를 `docs/openapi.yaml`로 저장, 테스트로 일치 검증 | 명세와 구현의 불일치를 CI에서 차단, 프론트 타입 생성의 단일 원천 |
+
+## API
+
+| 영역 | 엔드포인트 |
+| --- | --- |
+| 인증 | `POST /api/auth/signup` `POST /api/auth/login` `POST /api/auth/refresh` `POST /api/auth/logout` |
+| 사용자 | `GET /api/me` `PATCH /api/me` |
+| 종목 | `GET /api/exercises?q=&bodyPart=` `POST /api/exercises` `GET /api/exercises/{id}/progress?range=` |
+| 운동 기록 | `GET /api/workouts?cursor=&size=` `POST /api/workouts` `GET` `PUT` `DELETE /api/workouts/{id}` |
+| 통계 | `GET /api/stats/summary` `GET /api/stats/volume?period=` `GET /api/stats/body-parts` `GET /api/stats/heatmap?year=` |
+
+전체 명세: [docs/openapi.yaml](docs/openapi.yaml), 실행 중 Swagger UI `/swagger-ui.html`
+
+에러 응답 형식:
+
+```json
+{ "code": "INVALID_INPUT", "message": "입력값이 올바르지 않습니다.", "fieldErrors": [{ "field": "reps", "reason": "0보다 커야 합니다" }] }
+```
 
 ## 설계 문서
 
 - [ERD](docs/erd.md)
-- [API 명세 (OpenAPI 3.1)](docs/openapi.yaml)
+- [API 명세 (OpenAPI 3.1, springdoc 생성)](docs/openapi.yaml)
 - [화면 설계](docs/wireframes.md)
 
 ## 프로젝트 구조
@@ -86,5 +106,6 @@ cd frontend && cp .env.example .env && npm install && npm run dev   # http://loc
 
 ```bash
 cd backend && ./gradlew test    # Testcontainers PostgreSQL 사용, Docker 필요
+cd backend && ./gradlew test --tests '*ApiDocsTest' -Dopenapi.export=true   # docs/openapi.yaml 갱신
 cd frontend && npm test
 ```
