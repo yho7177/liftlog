@@ -22,7 +22,7 @@ public class OpenApiConfig {
     @Bean
     OpenAPI liftlogOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("Liftlog API").version("0.1.0").description("Liftlog 운동 기록 대시보드 REST API"))
+                .info(new Info().title("HealthLog API").version("0.1.0").description("HealthLog 운동 기록 대시보드 REST API"))
                 .components(new Components().addSecuritySchemes(BEARER,
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addServersItem(new Server().url("/"))

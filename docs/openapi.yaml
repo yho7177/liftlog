@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  description: Liftlog 운동 기록 대시보드 REST API
-  title: Liftlog API
+  description: HealthLog 운동 기록 대시보드 REST API
+  title: HealthLog API
   version: 0.1.0
 servers:
 - url: /
