@@ -5,3 +5,42 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
 }
+
+/* 차트 색상 토큰: 범주형 8색은 고정 순서, 순차형은 단일 hue(blue) */
+:root {
+  --chart-surface: #ffffff;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --heat-0: #e2e8f0;
+  --heat-1: #b6d5f8;
+  --heat-2: #6aabf1;
+  --heat-3: #2370cd;
+  --heat-4: #0f4a96;
+}
+
+.dark {
+  --chart-surface: #0f172a;
+  --chart-grid: #1e293b;
+  --chart-axis: #94a3b8;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --heat-0: #1e293b;
+  --heat-1: #0f4a96;
+  --heat-2: #1b64be;
+  --heat-3: #338ced;
+  --heat-4: #84b9f3;
+}
