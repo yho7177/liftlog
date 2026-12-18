@@ -1,5 +1,6 @@
 package com.liftlog.stats.application;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.liftlog.exercise.domain.BodyPart;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,7 +31,8 @@ public final class StatsModels {
     public record PersonalRecord(Long exerciseId, String exerciseName, BigDecimal weightKg, LocalDate achievedAt) {
     }
 
-    public record Summary(long workoutCount, BigDecimal totalVolumeKg, int streakDays, PersonalRecord latestPr) {
+    public record Summary(long workoutCount, BigDecimal totalVolumeKg, int streakDays,
+                          @Schema(nullable = true) PersonalRecord latestPr) {
     }
 
     public record VolumePoint(LocalDate periodStart, BigDecimal volumeKg) {

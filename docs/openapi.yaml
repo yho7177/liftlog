@@ -432,6 +432,10 @@ components:
           format: double
         volumeKg:
           type: number
+      required:
+      - bodyPart
+      - ratio
+      - volumeKg
     CreateExerciseRequest:
       type: object
       properties:
@@ -462,6 +466,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SetDetail"
+      required:
+      - exercise
+      - sets
     ExerciseEntryRequest:
       type: object
       properties:
@@ -498,6 +505,11 @@ components:
           format: int64
         name:
           type: string
+      required:
+      - bodyPart
+      - custom
+      - id
+      - name
     ExerciseResponse:
       type: object
       properties:
@@ -519,6 +531,11 @@ components:
           format: int64
         name:
           type: string
+      required:
+      - bodyPart
+      - custom
+      - id
+      - name
     HeatmapDay:
       type: object
       properties:
@@ -527,6 +544,9 @@ components:
           format: date
         volumeKg:
           type: number
+      required:
+      - date
+      - volumeKg
     LoginRequest:
       type: object
       properties:
@@ -553,6 +573,11 @@ components:
           type: string
         weightKg:
           type: number
+      required:
+      - achievedAt
+      - exerciseId
+      - exerciseName
+      - weightKg
     ProgressPoint:
       type: object
       properties:
@@ -563,6 +588,10 @@ components:
           type: number
         maxWeightKg:
           type: number
+      required:
+      - date
+      - estimatedOneRepMaxKg
+      - maxWeightKg
     SetDetail:
       type: object
       properties:
@@ -574,6 +603,10 @@ components:
           format: int32
         weightKg:
           type: number
+      required:
+      - reps
+      - setNo
+      - weightKg
     SetRequest:
       type: object
       properties:
@@ -613,7 +646,9 @@ components:
       type: object
       properties:
         latestPr:
-          $ref: "#/components/schemas/PersonalRecord"
+          anyOf:
+          - $ref: "#/components/schemas/PersonalRecord"
+          - type: "null"
         streakDays:
           type: integer
           format: int32
@@ -622,6 +657,11 @@ components:
         workoutCount:
           type: integer
           format: int64
+      required:
+      - latestPr
+      - streakDays
+      - totalVolumeKg
+      - workoutCount
     TokenResponse:
       type: object
       properties:
@@ -630,6 +670,9 @@ components:
         expiresIn:
           type: integer
           format: int64
+      required:
+      - accessToken
+      - expiresIn
     UpdateUserRequest:
       type: object
       properties:
@@ -658,6 +701,11 @@ components:
           enum:
           - KG
           - LB
+      required:
+      - email
+      - id
+      - nickname
+      - unit
     VolumePoint:
       type: object
       properties:
@@ -666,11 +714,16 @@ components:
           format: date
         volumeKg:
           type: number
+      required:
+      - periodStart
+      - volumeKg
     WorkoutDetail:
       type: object
       properties:
         durationMin:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         exercises:
           type: array
@@ -680,12 +733,21 @@ components:
           type: integer
           format: int64
         memo:
-          type: string
+          type:
+          - string
+          - "null"
         performedAt:
           type: string
           format: date
         totalVolumeKg:
           type: number
+      required:
+      - durationMin
+      - exercises
+      - id
+      - memo
+      - performedAt
+      - totalVolumeKg
     WorkoutPage:
       type: object
       properties:
@@ -694,8 +756,13 @@ components:
           items:
             $ref: "#/components/schemas/WorkoutDetail"
         nextCursor:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int64
+      required:
+      - items
+      - nextCursor
     WorkoutRequest:
       type: object
       properties:

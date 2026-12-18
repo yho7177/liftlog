@@ -1,5 +1,6 @@
 package com.liftlog.workout.application;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.liftlog.exercise.domain.BodyPart;
 import com.liftlog.exercise.domain.Exercise;
 import com.liftlog.workout.domain.Workout;
@@ -13,8 +14,8 @@ import java.util.List;
 public record WorkoutDetail(
         Long id,
         LocalDate performedAt,
-        String memo,
-        Integer durationMin,
+        @Schema(nullable = true) String memo,
+        @Schema(nullable = true) Integer durationMin,
         BigDecimal totalVolumeKg,
         List<ExerciseDetail> exercises
 ) {
