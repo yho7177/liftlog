@@ -28,7 +28,7 @@
 ```mermaid
 flowchart LR
     U[Browser] --> V[Vercel<br/>React SPA]
-    V -- REST / JSON --> R[Render<br/>Spring Boot API]
+    V -- "/api/* 프록시" --> R[Render<br/>Spring Boot API]
     R --> N[(Neon<br/>PostgreSQL)]
     G[GitHub Actions] -. CI .-> V
     G -. CI .-> R
@@ -49,6 +49,7 @@ flowchart LR
 | 스키마 관리 | Flyway | 스키마 변경 이력 추적, 운영 DB와 로컬 DB 일치 |
 | API 계약 | springdoc 생성 명세를 `docs/openapi.yaml`로 저장, 테스트로 일치 검증 | 명세와 구현의 불일치를 CI에서 차단, 프론트 타입 생성의 단일 원천 |
 | 토큰 재발급 | Access 토큰은 메모리 보관, 401 응답 시 단일 재발급 요청 공유 후 재시도 | XSS 노출 면적 축소, 동시 요청 다수가 만료돼도 재발급은 1회 |
+| 배포 출처 | Vercel rewrite로 `/api/*`를 백엔드에 프록시 | 단일 출처로 Refresh 쿠키를 퍼스트파티(`SameSite=Lax`)로 유지, 서드파티 쿠키 차단 영향 제거 |
 | 차트 | 막대·도넛·라인은 Recharts, 히트맵은 SVG 직접 구현 | 1년 격자는 라이브러리 없이 좌표 계산만으로 충분, 번들 크기와 커스터마이징 부담 축소 |
 | 차트 색상 | CSS 변수 토큰, 부위별 고정 색상 | 테마 전환 시 차트 재렌더링 없이 색상 교체, 필터와 무관하게 같은 부위는 같은 색 |
 
@@ -75,6 +76,7 @@ flowchart LR
 - [ERD](docs/erd.md)
 - [API 명세 (OpenAPI 3.1, springdoc 생성)](docs/openapi.yaml)
 - [화면 설계](docs/wireframes.md)
+- [배포 구성](docs/deployment.md)
 
 ## 프로젝트 구조
 
