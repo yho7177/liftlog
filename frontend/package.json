@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "gen:api": "npx -y -p typescript@5 -p openapi-typescript openapi-typescript ../docs/openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
