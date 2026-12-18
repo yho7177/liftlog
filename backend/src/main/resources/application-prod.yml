@@ -1,0 +1,18 @@
+# 운영 프로필: 비밀 값은 기본값 없이 환경 변수로만 주입 (없으면 기동 실패)
+app:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    cookie-secure: true
+    cookie-same-site: ${AUTH_COOKIE_SAME_SITE:None}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}

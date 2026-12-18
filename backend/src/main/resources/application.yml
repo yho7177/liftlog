@@ -29,6 +29,8 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  # 통계의 '오늘' 기준 시간대
+  zone: ${APP_ZONE:Asia/Seoul}
   auth:
     # 운영 환경에서는 JWT_SECRET 환경 변수 필수 (Base64, 디코딩 후 32바이트 이상)
     jwt-secret: ${JWT_SECRET:bGlmdGxvZy1sb2NhbC1kZXZlbG9wbWVudC1zZWNyZXQta2V5LTMyYnl0ZXMhIQ==}
