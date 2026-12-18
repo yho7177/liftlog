@@ -69,7 +69,13 @@ export function LoginPage() {
         >
           데모 계정으로 둘러보기
         </Button>
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">데모 데이터는 매일 새벽 3시에 초기화됩니다.</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
+          <dt className="text-slate-500 dark:text-slate-400">데모 이메일</dt>
+          <dd className="font-mono select-all">{DEMO_ACCOUNT.email}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">비밀번호</dt>
+          <dd className="font-mono select-all">{DEMO_ACCOUNT.password}</dd>
+          <dd className="col-span-2 pt-1 text-slate-500 dark:text-slate-400">데모 데이터는 매일 새벽 3시에 초기화됩니다.</dd>
+        </dl>
       </form>
     </AuthLayout>
   )
