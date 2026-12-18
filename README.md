@@ -60,13 +60,23 @@ liftlog/
 
 ## 로컬 실행
 
+### Docker Compose (전체 스택)
+
 ```bash
-# DB
-docker compose up -d
+cp .env.example .env   # 포트 충돌 시 DB_PORT, BACKEND_PORT, FRONTEND_PORT 변경
+docker compose up --build
+```
 
-# Backend: http://localhost:8080 (Swagger UI: /swagger-ui.html)
+| 서비스 | 주소 |
+| --- | --- |
+| Frontend (nginx, `/api` → backend 프록시) | http://localhost:3000 |
+| Backend | http://localhost:8080 (Swagger UI: `/swagger-ui.html`) |
+| PostgreSQL | localhost:5432 |
+
+### 개발 모드
+
+```bash
+docker compose up -d db
 cd backend && ./gradlew bootRun
-
-# Frontend: http://localhost:5173
-cd frontend && cp .env.example .env && npm install && npm run dev
+cd frontend && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
 ```
