@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/server'
 import { renderRoute } from '@/test/render'
+import { me } from '@/test/fixtures'
 import { useAuthStore } from './authStore'
+import { DEMO_ACCOUNT } from './demo'
 
 const refreshFails = http.post('/api/auth/refresh', () =>
   HttpResponse.json({ code: 'INVALID_REFRESH_TOKEN', message: '다시 로그인해 주세요.' }, { status: 401 }),
@@ -85,5 +87,24 @@ describe('인증', () => {
 
     expect(await screen.findByText('이미 가입된 이메일입니다.')).toBeInTheDocument()
     expect(screen.getByLabelText('이메일')).toHaveAttribute('aria-invalid', 'true')
+  })
+})
+
+describe('데모 계정', () => {
+  it('데모 계정으로 바로 로그인한다', async () => {
+    let body: unknown
+    server.use(
+      refreshFails,
+      http.post('/api/auth/login', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ accessToken: 'token', expiresIn: 1800 })
+      }),
+      http.get('/api/me', () => HttpResponse.json(me())),
+    )
+    const { router } = renderRoute('/login')
+
+    await userEvent.click(await screen.findByRole('button', { name: '데모 계정으로 둘러보기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(body).toEqual(DEMO_ACCOUNT)
   })
 })

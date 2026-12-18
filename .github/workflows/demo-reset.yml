@@ -1,0 +1,27 @@
+name: Demo reset
+
+# 공개 데모 계정 기록을 매일 초기 상태로 복원 (방문자 수정 내용 제거, 날짜를 오늘 기준으로 갱신)
+on:
+  schedule:
+    - cron: '0 18 * * *' # 03:00 KST
+  workflow_dispatch:
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LIFTLOG_BASE_URL: https://healthlog1.vercel.app
+      # 로그인 화면에 공개된 데모 계정이므로 비밀 값으로 취급하지 않음
+      DEMO_EMAIL: demo@liftlog.dev
+      DEMO_PASSWORD: liftlog-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/reset_demo.py

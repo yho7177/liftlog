@@ -47,3 +47,10 @@ flowchart LR
 - `main` 푸시 → GitHub Actions CI(빌드, 테스트) 통과 후 Render 자동 배포 (`autoDeployTrigger: checksPass`, `backend/**` 변경 시에만)
 - Vercel: `main` 푸시마다 프로덕션 배포, PR마다 프리뷰 배포
 - 스키마 변경은 애플리케이션 기동 시 Flyway 마이그레이션으로 반영
+
+## 데모 계정 초기화
+
+- [`.github/workflows/demo-reset.yml`](../.github/workflows/demo-reset.yml): 매일 03:00 KST 실행, 수동 실행 지원
+- [`scripts/reset_demo.py`](../scripts/reset_demo.py): 공개 API로 기존 기록 삭제 후 오늘 기준 최근 12주치 기록 재생성 (푸시·풀·하체·전신 분할, 주간 점진적 증량, 디로드 주간 포함)
+- 서버 내부 스케줄러 대신 외부 실행 방식 채택: 무료 인스턴스는 유휴 시 중지되어 내부 스케줄 실행 보장 불가
+- 날짜를 실행일 기준으로 다시 생성해 대시보드 지표가 항상 최근 데이터로 표시

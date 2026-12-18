@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
 import { AuthLayout } from '@/features/auth/AuthLayout'
+import { DEMO_ACCOUNT } from '@/features/auth/demo'
 import { type LoginForm, loginSchema } from '@/features/auth/schemas'
 import { useAuthActions } from '@/features/auth/useAuthActions'
 import { applyServerErrors } from '@/lib/api/applyServerErrors'
@@ -60,6 +61,15 @@ export function LoginPage() {
         <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
           로그인
         </Button>
+        <Button
+          variant="secondary"
+          disabled={isSubmitting}
+          className="w-full"
+          onClick={() => void onSubmit({ ...DEMO_ACCOUNT })}
+        >
+          데모 계정으로 둘러보기
+        </Button>
+        <p className="text-center text-xs text-slate-500 dark:text-slate-400">데모 데이터는 매일 새벽 3시에 초기화됩니다.</p>
       </form>
     </AuthLayout>
   )
