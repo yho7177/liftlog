@@ -1,7 +1,66 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { FormField } from '@/components/ui/FormField'
+import { Input } from '@/components/ui/Input'
+import { AuthLayout } from '@/features/auth/AuthLayout'
+import { type LoginForm, loginSchema } from '@/features/auth/schemas'
+import { useAuthActions } from '@/features/auth/useAuthActions'
+import { applyServerErrors } from '@/lib/api/applyServerErrors'
+import { authApi } from '@/lib/api/endpoints'
+
 export function LoginPage() {
+  const { signIn } = useAuthActions()
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
+
+  const onSubmit = async (values: LoginForm) => {
+    try {
+      signIn(await authApi.login(values))
+    } catch (error) {
+      applyServerErrors(error, setError)
+    }
+  }
+
   return (
-    <section>
-      <h1 className="text-2xl font-bold">로그인</h1>
-    </section>
+    <AuthLayout
+      title="로그인"
+      footer={
+        <>
+          계정이 없나요?{' '}
+          <Link to="/signup" className="font-medium text-indigo-600 hover:underline">
+            회원가입
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <FormField id="email" label="이메일" error={errors.email?.message}>
+          <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
+        </FormField>
+        <FormField id="password" label="비밀번호" error={errors.password?.message}>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            {...register('password')}
+          />
+        </FormField>
+        {errors.root && (
+          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+            {errors.root.message}
+          </p>
+        )}
+        <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
+          로그인
+        </Button>
+      </form>
+    </AuthLayout>
   )
 }
