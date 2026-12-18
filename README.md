@@ -1,52 +1,72 @@
 # Liftlog
 
-운동을 세트 단위로 기록하고, 쌓인 기록을 차트와 캘린더 히트맵으로 보여주는 운동 기록 대시보드입니다.
+세트 단위 운동 기록과 기록 기반 성장 지표 시각화를 제공하는 운동 기록 대시보드.
 
-> 진행 상황: 1주차 (설계, 프로젝트 세팅) 완료
+## 주요 기능
+
+- **운동 기록**: 세션, 종목, 세트(무게, 횟수) 단위 기록. 직전 세트 값 자동 복사, 작성 중 세션 로컬 보존
+- **대시보드**: 주간 운동 횟수, 총 볼륨, 연속 운동일, 최근 개인 최고기록(PR) 요약
+- **시각화**: 주간/월간 볼륨 추이, 부위별 볼륨 비중, 1년 캘린더 히트맵
+- **종목별 성장 추이**: 최고 무게와 추정 1RM(Epley) 라인 차트, 기간 필터
+- **인증**: JWT Access 토큰 + HttpOnly 쿠키 기반 Refresh 토큰
+- **반응형 UI**: 데스크톱 사이드바, 모바일 하단 탭바. 기록 화면은 모바일 우선 설계
 
 ## 기술 스택
 
 | 영역 | 사용 기술 |
 | --- | --- |
-| 프론트 | React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Form + Zod, Tailwind CSS, Recharts |
-| 백엔드 | Java 21, Spring Boot 4.2, Spring Data JPA, Flyway, PostgreSQL, springdoc-openapi |
-| 테스트 | Vitest, Testing Library, MSW / JUnit 5, Testcontainers |
-| 배포 | Vercel(프론트), Render(백엔드, Docker), Neon(PostgreSQL), GitHub Actions |
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Form, Zod, Tailwind CSS, Recharts |
+| Backend | Java 21, Spring Boot 4.2, Spring Data JPA, Flyway, PostgreSQL, springdoc-openapi |
+| Test | Vitest, Testing Library, MSW, JUnit 5, Testcontainers |
+| Infra | Vercel, Render (Docker), Neon (PostgreSQL), GitHub Actions |
 
-## 폴더 구조
+## 아키텍처
 
+```mermaid
+flowchart LR
+    U[Browser] --> V[Vercel<br/>React SPA]
+    V -- REST / JSON --> R[Render<br/>Spring Boot API]
+    R --> N[(Neon<br/>PostgreSQL)]
+    G[GitHub Actions] -. CI .-> V
+    G -. CI .-> R
 ```
-liftlog/
-├── frontend/   React 앱
-├── backend/    Spring Boot API
-└── docs/       ERD, API 명세(OpenAPI), 와이어프레임
-```
+
+## 기술적 의사결정
+
+| 주제 | 결정 | 근거 |
+| --- | --- | --- |
+| 상태 관리 | 서버 상태 TanStack Query, 클라이언트 상태 Zustand | 캐싱, 무효화, 낙관적 업데이트는 서버 상태 도구에 위임하고 작성 중 세션, 타이머 등 UI 상태만 전역 관리 |
+| 폼 | React Hook Form + Zod | 동적 세트 필드 배열의 리렌더링 최소화, 프론트와 API 명세 간 검증 규칙 일치 |
+| 기록 저장 API | 세션 + 종목 + 세트 일괄 저장 | 한 트랜잭션 처리로 부분 저장 방지, 요청 수 최소화 |
+| 무게 단위 | DB는 kg 고정, lb는 화면 변환 | 통계 집계 시 단위 혼재 방지 |
+| 목록 페이징 | 커서 기반 | 무한 스크롤 중 신규 기록 추가 시 중복, 누락 방지 |
+| 스키마 관리 | Flyway | 스키마 변경 이력 추적, 운영 DB와 로컬 DB 일치 |
+| API 계약 | OpenAPI 3.1 명세 선 작성 | 프론트 타입 생성, 백엔드 구현 전 화면 개발 병행 |
 
 ## 설계 문서
 
 - [ERD](docs/erd.md)
 - [API 명세 (OpenAPI 3.1)](docs/openapi.yaml)
-- [화면 와이어프레임](docs/wireframes.md)
+- [화면 설계](docs/wireframes.md)
+
+## 프로젝트 구조
+
+```
+liftlog/
+├── frontend/   React SPA
+├── backend/    Spring Boot REST API
+└── docs/       ERD, API 명세, 화면 설계
+```
 
 ## 로컬 실행
 
 ```bash
-# 1. DB
+# DB
 docker compose up -d
 
-# 2. 백엔드 (http://localhost:8080, Swagger: /swagger-ui.html)
+# Backend: http://localhost:8080 (Swagger UI: /swagger-ui.html)
 cd backend && ./gradlew bootRun
 
-# 3. 프론트 (http://localhost:5173)
+# Frontend: http://localhost:5173
 cd frontend && cp .env.example .env && npm install && npm run dev
 ```
-
-## 개발 계획
-
-| 주차 | 내용 |
-| --- | --- |
-| 1 | 설계(ERD, API 명세, 와이어프레임), 프로젝트 세팅, CI |
-| 2~3 | 백엔드 MVP: JWT 인증, 종목/기록 CRUD, 통계 API |
-| 4~5 | 프론트 MVP: 로그인, 기록 폼, 기록 목록, 대시보드 차트와 히트맵 |
-| 6 | Vercel + Render + Neon 무료 배포, 데모 계정 |
-| 7~8 | 휴식 타이머 또는 PWA, E2E 테스트, 회고 |

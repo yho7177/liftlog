@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Liftlog API
   version: 0.1.0
-  description: 운동 기록 대시보드 API 설계 초안 (1주차). 구현 후에는 springdoc이 만드는 명세가 기준이 됩니다.
+  description: Liftlog 운동 기록 대시보드 REST API
 servers:
   - url: http://localhost:8080
 security:
