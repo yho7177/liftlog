@@ -1,0 +1,91 @@
+import { type Control, type FieldErrors, type UseFormRegister, useFieldArray, useWatch } from 'react-hook-form'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Card } from '@/components/ui/Card'
+import type { Unit } from '@/lib/api/types'
+import { unitLabel } from '@/lib/units'
+import type { WorkoutFormInput } from './workoutForm'
+
+interface ExerciseBlockProps {
+  index: number
+  control: Control<WorkoutFormInput>
+  register: UseFormRegister<WorkoutFormInput>
+  errors: FieldErrors<WorkoutFormInput>
+  unit: Unit
+  onRemove: () => void
+}
+
+export function ExerciseBlock({ index, control, register, errors, unit, onRemove }: ExerciseBlockProps) {
+  const { fields, append, remove } = useFieldArray({ control, name: `exercises.${index}.sets` })
+  const exercise = useWatch({ control, name: `exercises.${index}.exercise` })
+  const sets = useWatch({ control, name: `exercises.${index}.sets` })
+  const setErrors = errors.exercises?.[index]?.sets
+
+  /** 직전 세트 값을 복사해 새 세트를 추가한다. */
+  const addSet = () => {
+    const last = sets?.at(-1)
+    append({ weight: last?.weight ?? '', reps: last?.reps ?? '' } as never)
+  }
+
+  return (
+    <Card aria-label={exercise.name}>
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="font-semibold">{exercise.name}</h3>
+        <Button variant="ghost" className="px-2 py-1 text-xs text-rose-600" onClick={onRemove}>
+          종목 삭제
+        </Button>
+      </div>
+      <div className="grid grid-cols-[2.5rem_1fr_1fr_2.5rem] items-center gap-2 text-xs font-medium text-slate-500">
+        <span>세트</span>
+        <span>무게({unitLabel(unit)})</span>
+        <span>횟수</span>
+        <span />
+      </div>
+      <ol className="mt-1 flex flex-col gap-2">
+        {fields.map((field, setIndex) => (
+          <li key={field.id} className="grid grid-cols-[2.5rem_1fr_1fr_2.5rem] items-start gap-2">
+            <span className="pt-2 text-center text-sm font-medium">{setIndex + 1}</span>
+            <div>
+              <Input
+                type="number"
+                inputMode="decimal"
+                step="0.5"
+                aria-label={`${exercise.name} ${setIndex + 1}세트 무게`}
+                aria-invalid={!!setErrors?.[setIndex]?.weight}
+                {...register(`exercises.${index}.sets.${setIndex}.weight`)}
+              />
+              <FieldError message={setErrors?.[setIndex]?.weight?.message} />
+            </div>
+            <div>
+              <Input
+                type="number"
+                inputMode="numeric"
+                aria-label={`${exercise.name} ${setIndex + 1}세트 횟수`}
+                aria-invalid={!!setErrors?.[setIndex]?.reps}
+                {...register(`exercises.${index}.sets.${setIndex}.reps`)}
+              />
+              <FieldError message={setErrors?.[setIndex]?.reps?.message} />
+            </div>
+            <Button
+              variant="ghost"
+              className="px-2"
+              aria-label={`${setIndex + 1}세트 삭제`}
+              disabled={fields.length === 1}
+              onClick={() => remove(setIndex)}
+            >
+              −
+            </Button>
+          </li>
+        ))}
+      </ol>
+      <FieldError message={setErrors?.root?.message ?? setErrors?.message} />
+      <Button variant="secondary" className="mt-3 w-full" onClick={addSet}>
+        + 세트 추가
+      </Button>
+    </Card>
+  )
+}
+
+function FieldError({ message }: { message?: string }) {
+  return message ? <p className="mt-1 text-xs text-rose-600">{message}</p> : null
+}
