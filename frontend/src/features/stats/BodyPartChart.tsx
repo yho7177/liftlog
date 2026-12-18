@@ -28,7 +28,7 @@ export function BodyPartChart({ range, unit, className }: { range: DateRange; un
                 innerRadius="62%"
                 outerRadius="100%"
                 stroke="var(--chart-surface)"
-                strokeWidth={2}
+                strokeWidth={shares.length > 1 ? 2 : 0}
                 isAnimationActive={false}
               />
               <Tooltip
