@@ -27,6 +27,7 @@ public enum ErrorCode {
 
     // exercise
     EXERCISE_NOT_FOUND(HttpStatus.NOT_FOUND, "종목을 찾을 수 없습니다."),
+    DUPLICATE_EXERCISE(HttpStatus.CONFLICT, "같은 이름의 종목이 이미 있습니다."),
 
     // workout
     WORKOUT_NOT_FOUND(HttpStatus.NOT_FOUND, "운동 기록을 찾을 수 없습니다.");
