@@ -17,8 +17,8 @@ jobs:
     env:
       LIFTLOG_BASE_URL: https://healthlog1.vercel.app
       # 로그인 화면에 공개된 데모 계정이므로 비밀 값으로 취급하지 않음
-      DEMO_EMAIL: demo@liftlog.dev
-      DEMO_PASSWORD: liftlog-demo
+      DEMO_EMAIL: demo@healthlog.dev
+      DEMO_PASSWORD: healthlog-demo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
