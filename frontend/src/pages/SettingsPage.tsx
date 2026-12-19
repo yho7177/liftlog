@@ -7,6 +7,7 @@ import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
 import { useAuthActions } from '@/features/auth/useAuthActions'
 import { SegmentedControl } from '@/features/stats/SegmentedControl'
+import { formatRemaining, REST_PRESETS, useRestTimer } from '@/features/rest-timer/restTimerStore'
 import { useThemeStore, type ThemePreference } from '@/features/theme/themeStore'
 import { useMe } from '@/features/user/useMe'
 import { profileSchema, type ProfileForm } from '@/features/user/profileSchema'
@@ -31,6 +32,8 @@ export function SettingsPage() {
   const { signOut } = useAuthActions()
   const theme = useThemeStore((state) => state.preference)
   const setTheme = useThemeStore((state) => state.setPreference)
+  const restSec = useRestTimer((state) => state.durationSec)
+  const setRestSec = useRestTimer((state) => state.setDuration)
   const [saved, setSaved] = useState(false)
 
   const form = useForm<ProfileForm>({
@@ -103,6 +106,19 @@ export function SettingsPage() {
             </Button>
           </div>
         </form>
+      </Card>
+
+      <Card className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">기본 휴식 시간</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">세트 완료 체크 시 이 시간으로 타이머가 시작됩니다.</p>
+        </div>
+        <SegmentedControl
+          label="기본 휴식 시간"
+          value={String(restSec)}
+          options={REST_PRESETS.map((sec) => ({ value: String(sec), label: formatRemaining(sec * 1000) }))}
+          onChange={(value) => setRestSec(Number(value))}
+        />
       </Card>
 
       <Card className="flex items-center justify-between">

@@ -10,6 +10,8 @@ export const setSchema = z.object({
   reps: numberInput(
     z.number({ error: '횟수를 입력해 주세요.' }).int('정수로 입력해 주세요.').min(1, '1 이상').max(1000, '너무 큽니다.'),
   ),
+  /** 세트 완료 체크 (화면 전용, 서버에 저장하지 않음) */
+  done: z.boolean().optional(),
 })
 
 export const workoutFormSchema = z.object({
@@ -30,7 +32,7 @@ export const workoutFormSchema = z.object({
 export type WorkoutFormInput = z.input<typeof workoutFormSchema>
 export type WorkoutFormValues = z.output<typeof workoutFormSchema>
 
-export type SetInput = { weight: number | string; reps: number | string }
+export type SetInput = { weight: number | string; reps: number | string; done?: boolean }
 
 export function emptyWorkoutForm(date: string): WorkoutFormInput {
   return { performedAt: date, memo: '', durationMin: '', exercises: [] } as unknown as WorkoutFormInput

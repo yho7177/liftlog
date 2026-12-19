@@ -146,3 +146,34 @@ describe('저장 알림', () => {
     expect(await screen.findByText('기록을 저장했습니다.')).toBeInTheDocument()
   })
 })
+
+describe('세트 완료', () => {
+  it('세트 완료를 체크하면 휴식 타이머가 시작되고 저장 요청에는 포함되지 않는다', async () => {
+    const user = userEvent.setup()
+    let body: WorkoutRequest | undefined
+    server.use(
+      ...loggedIn(),
+      http.post('/api/workouts', async ({ request }) => {
+        body = (await request.json()) as WorkoutRequest
+        return HttpResponse.json({ id: 1, newRecords: [] }, { status: 201 })
+      }),
+      http.get('/api/workouts', () => HttpResponse.json({ items: [], nextCursor: null })),
+    )
+    renderRoute('/workouts/new')
+
+    await screen.findByRole('heading', { name: '운동 기록' })
+    await addExercise(user, '스쿼트')
+    await user.type(screen.getByLabelText('스쿼트 1세트 무게'), '100')
+    await user.type(screen.getByLabelText('스쿼트 1세트 횟수'), '5')
+    await user.click(screen.getByLabelText('스쿼트 1세트 완료'))
+
+    expect(await screen.findByRole('timer')).toHaveTextContent('1:30')
+
+    await user.click(screen.getByRole('button', { name: '+ 세트 추가' }))
+    expect(screen.getByLabelText('스쿼트 2세트 완료')).not.toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: '기록 저장' }))
+    await waitFor(() => expect(body).toBeDefined())
+    expect(body?.exercises[0].sets[0]).toEqual({ weightKg: 100, reps: 5 })
+  })
+})

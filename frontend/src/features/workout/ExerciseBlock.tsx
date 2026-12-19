@@ -2,6 +2,8 @@ import { type Control, type FieldErrors, type UseFormRegister, useFieldArray, us
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card } from '@/components/ui/Card'
+import { requestNotificationPermission } from '@/features/rest-timer/notifyRestEnd'
+import { useRestTimer } from '@/features/rest-timer/restTimerStore'
 import type { Unit } from '@/lib/api/types'
 import { unitLabel } from '@/lib/units'
 import type { WorkoutFormInput } from './workoutForm'
@@ -20,11 +22,19 @@ export function ExerciseBlock({ index, control, register, errors, unit, onRemove
   const exercise = useWatch({ control, name: `exercises.${index}.exercise` })
   const sets = useWatch({ control, name: `exercises.${index}.sets` })
   const setErrors = errors.exercises?.[index]?.sets
+  const startRest = useRestTimer((state) => state.start)
+
+  /** 세트 완료 체크 시 휴식 타이머 시작 (체크 해제는 타이머에 영향 없음) */
+  const onDoneChange = (checked: boolean) => {
+    if (!checked) return
+    requestNotificationPermission()
+    startRest()
+  }
 
   /** 직전 세트 값을 복사해 새 세트를 추가한다. */
   const addSet = () => {
     const last = sets?.at(-1)
-    append({ weight: last?.weight ?? '', reps: last?.reps ?? '' } as never)
+    append({ weight: last?.weight ?? '', reps: last?.reps ?? '', done: false } as never)
   }
 
   return (
@@ -35,15 +45,16 @@ export function ExerciseBlock({ index, control, register, errors, unit, onRemove
           종목 삭제
         </Button>
       </div>
-      <div className="grid grid-cols-[2.5rem_1fr_1fr_2.5rem] items-center gap-2 text-xs font-medium text-slate-500">
+      <div className="grid grid-cols-[2.5rem_1fr_1fr_2.75rem_2.5rem] items-center gap-2 text-xs font-medium text-slate-500">
         <span>세트</span>
         <span>무게({unitLabel(unit)})</span>
         <span>횟수</span>
+        <span className="text-center">완료</span>
         <span />
       </div>
       <ol className="mt-1 flex flex-col gap-2">
         {fields.map((field, setIndex) => (
-          <li key={field.id} className="grid grid-cols-[2.5rem_1fr_1fr_2.5rem] items-start gap-2">
+          <li key={field.id} className="grid grid-cols-[2.5rem_1fr_1fr_2.75rem_2.5rem] items-start gap-2">
             <span className="pt-2 text-center text-sm font-medium">{setIndex + 1}</span>
             <div>
               <Input
@@ -66,6 +77,16 @@ export function ExerciseBlock({ index, control, register, errors, unit, onRemove
               />
               <FieldError message={setErrors?.[setIndex]?.reps?.message} />
             </div>
+            <label className="flex h-10 cursor-pointer items-center justify-center">
+              <input
+                type="checkbox"
+                className="size-6 cursor-pointer accent-indigo-600"
+                aria-label={`${exercise.name} ${setIndex + 1}세트 완료`}
+                {...register(`exercises.${index}.sets.${setIndex}.done`, {
+                  onChange: (event) => onDoneChange(event.target.checked),
+                })}
+              />
+            </label>
             <Button
               variant="ghost"
               className="px-2"
