@@ -16,6 +16,8 @@ export type CreateExerciseRequest = Schemas['CreateExerciseRequest']
 export type WorkoutRequest = Schemas['WorkoutRequest']
 export type Workout = Schemas['WorkoutDetail']
 export type WorkoutPage = Schemas['WorkoutPage']
+export type SavedWorkout = Schemas['SavedWorkout']
+export type NewRecord = Schemas['NewRecord']
 
 export type StatsSummary = Schemas['Summary']
 export type VolumePoint = Schemas['VolumePoint']

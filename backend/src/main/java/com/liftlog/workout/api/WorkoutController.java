@@ -2,6 +2,7 @@ package com.liftlog.workout.api;
 
 import com.liftlog.global.security.CurrentUserId;
 import com.liftlog.workout.api.WorkoutDtos.WorkoutRequest;
+import com.liftlog.workout.application.SavedWorkout;
 import com.liftlog.workout.application.WorkoutDetail;
 import com.liftlog.workout.application.WorkoutPage;
 import com.liftlog.workout.application.WorkoutService;
@@ -44,7 +45,7 @@ public class WorkoutController {
     @Operation(summary = "운동 기록 저장 (세션 + 종목 + 세트 일괄)")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public WorkoutDetail create(@CurrentUserId Long userId, @Valid @RequestBody WorkoutRequest request) {
+    public SavedWorkout create(@CurrentUserId Long userId, @Valid @RequestBody WorkoutRequest request) {
         return workoutService.create(userId, request.toCommand());
     }
 
@@ -56,7 +57,7 @@ public class WorkoutController {
 
     @Operation(summary = "기록 전체 수정")
     @PutMapping("/{id}")
-    public WorkoutDetail update(@CurrentUserId Long userId, @PathVariable Long id,
+    public SavedWorkout update(@CurrentUserId Long userId, @PathVariable Long id,
                                   @Valid @RequestBody WorkoutRequest request) {
         return workoutService.update(userId, id, request.toCommand());
     }

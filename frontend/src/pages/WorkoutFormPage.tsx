@@ -11,6 +11,7 @@ import { useUnit } from '@/features/user/useMe'
 import { ExerciseBlock } from '@/features/workout/ExerciseBlock'
 import { ExercisePicker } from '@/features/workout/ExercisePicker'
 import { useWorkoutDraft } from '@/features/workout/draftStore'
+import { announceSaved } from '@/features/workout/announceSaved'
 import { useSaveWorkout } from '@/features/workout/useWorkoutMutations'
 import {
   emptyWorkoutForm,
@@ -69,8 +70,9 @@ export function WorkoutFormPage() {
 
   const onSubmit = async (values: WorkoutFormValues) => {
     try {
-      await save.mutateAsync(toWorkoutRequest(values, unit))
+      const saved = await save.mutateAsync(toWorkoutRequest(values, unit))
       if (!isEdit) clearDraft()
+      announceSaved(saved, unit)
       navigate('/workouts')
     } catch (error) {
       applyServerErrors(error, setError)

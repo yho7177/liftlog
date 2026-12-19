@@ -346,7 +346,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WorkoutDetail"
+                $ref: "#/components/schemas/SavedWorkout"
           description: Created
       summary: 운동 기록 저장 (세션 + 종목 + 세트 일괄)
       tags:
@@ -406,7 +406,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WorkoutDetail"
+                $ref: "#/components/schemas/SavedWorkout"
           description: OK
       summary: 기록 전체 수정
       tags:
@@ -560,6 +560,23 @@ components:
       required:
       - email
       - password
+    NewRecord:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+          format: int64
+        exerciseName:
+          type: string
+        previousBestKg:
+          type: number
+        weightKg:
+          type: number
+      required:
+      - exerciseId
+      - exerciseName
+      - previousBestKg
+      - weightKg
     PersonalRecord:
       type: object
       properties:
@@ -592,6 +609,42 @@ components:
       - date
       - estimatedOneRepMaxKg
       - maxWeightKg
+    SavedWorkout:
+      type: object
+      properties:
+        durationMin:
+          type:
+          - integer
+          - "null"
+          format: int32
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseDetail"
+        id:
+          type: integer
+          format: int64
+        memo:
+          type:
+          - string
+          - "null"
+        newRecords:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewRecord"
+        performedAt:
+          type: string
+          format: date
+        totalVolumeKg:
+          type: number
+      required:
+      - durationMin
+      - exercises
+      - id
+      - memo
+      - newRecords
+      - performedAt
+      - totalVolumeKg
     SetDetail:
       type: object
       properties:

@@ -154,6 +154,34 @@ class WorkoutApiTest {
     }
 
     @Test
+    void 이전_날짜_최고_무게를_넘으면_개인_최고기록으로_응답한다() throws Exception {
+        save(post("/api/workouts"), "2026-12-10", bench, 60).andExpect(jsonPath("$.newRecords.length()").value(0));
+        save(post("/api/workouts"), "2026-12-12", bench, 70);
+
+        // 같은 무게는 갱신 아님, 처음 기록한 종목은 비교 대상 없음
+        save(post("/api/workouts"), "2026-12-14", bench, 70).andExpect(jsonPath("$.newRecords.length()").value(0));
+        long id = idOf(save(post("/api/workouts"), "2026-12-16", bench, 72.5)
+                .andExpect(jsonPath("$.newRecords.length()").value(1))
+                .andExpect(jsonPath("$.newRecords[0].exerciseName").value("벤치프레스"))
+                .andExpect(jsonPath("$.newRecords[0].weightKg").value(72.5))
+                .andExpect(jsonPath("$.newRecords[0].previousBestKg").value(70.0)));
+
+        // 수정 시 자기 자신의 이전 값과는 비교하지 않음, 이후 날짜 기록은 비교 대상 아님
+        save(put("/api/workouts/" + id), "2026-12-16", bench, 75)
+                .andExpect(jsonPath("$.newRecords[0].weightKg").value(75.0))
+                .andExpect(jsonPath("$.newRecords[0].previousBestKg").value(70.0));
+        save(post("/api/workouts"), "2026-12-11", bench, 65)
+                .andExpect(jsonPath("$.newRecords[0].previousBestKg").value(60.0));
+    }
+
+    private ResultActions save(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder builder,
+                               String date, long exerciseId, double weight) throws Exception {
+        return perform(builder, """
+                {"performedAt":"%s","exercises":[{"exerciseId":%d,"sets":[{"weightKg":%s,"reps":5}]}]}
+                """.formatted(date, exerciseId, weight)).andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
     void 페이지_크기는_1에서_50() throws Exception {
         list("?size=0").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
         list("?size=51").andExpect(status().isBadRequest());

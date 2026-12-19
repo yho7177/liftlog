@@ -7,6 +7,7 @@ import type {
   HeatmapDay,
   LoginRequest,
   ProgressPoint,
+  SavedWorkout,
   SignupRequest,
   StatsSummary,
   TokenResponse,
@@ -46,8 +47,9 @@ export const exerciseApi = {
 export const workoutApi = {
   list: (params: { cursor?: number | null; size?: number }) => api<WorkoutPage>('/api/workouts', { query: params }),
   get: (id: number) => api<Workout>(`/api/workouts/${id}`),
-  create: (body: WorkoutRequest) => api<Workout>('/api/workouts', { method: 'POST', body }),
-  update: (id: number, body: WorkoutRequest) => api<Workout>(`/api/workouts/${id}`, { method: 'PUT', body }),
+  create: (body: WorkoutRequest) => api<SavedWorkout>('/api/workouts', { method: 'POST', body }),
+  update: (id: number, body: WorkoutRequest) =>
+    api<SavedWorkout>(`/api/workouts/${id}`, { method: 'PUT', body }),
   remove: (id: number) => api<void>(`/api/workouts/${id}`, { method: 'DELETE' }),
 }
 

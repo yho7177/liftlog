@@ -281,6 +281,13 @@ export interface components {
             email: string;
             password: string;
         };
+        NewRecord: {
+            /** Format: int64 */
+            exerciseId: number;
+            exerciseName: string;
+            previousBestKg: number;
+            weightKg: number;
+        };
         PersonalRecord: {
             /** Format: date */
             achievedAt: string;
@@ -294,6 +301,18 @@ export interface components {
             date: string;
             estimatedOneRepMaxKg: number;
             maxWeightKg: number;
+        };
+        SavedWorkout: {
+            /** Format: int32 */
+            durationMin: number | null;
+            exercises: components["schemas"]["ExerciseDetail"][];
+            /** Format: int64 */
+            id: number;
+            memo: string | null;
+            newRecords: components["schemas"]["NewRecord"][];
+            /** Format: date */
+            performedAt: string;
+            totalVolumeKg: number;
         };
         SetDetail: {
             /** Format: int32 */
@@ -716,7 +735,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkoutDetail"];
+                    "application/json": components["schemas"]["SavedWorkout"];
                 };
             };
         };
@@ -764,7 +783,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkoutDetail"];
+                    "application/json": components["schemas"]["SavedWorkout"];
                 };
             };
         };

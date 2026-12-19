@@ -5,14 +5,20 @@ import com.liftlog.exercise.domain.ExerciseRepository;
 import com.liftlog.global.error.BusinessException;
 import com.liftlog.global.error.ErrorCode;
 import com.liftlog.user.domain.UserRepository;
+import com.liftlog.workout.application.SavedWorkout.NewRecord;
 import com.liftlog.workout.application.WorkoutCommand.ExerciseEntry;
+import com.liftlog.workout.application.WorkoutDetail.SetDetail;
+import com.liftlog.workout.domain.ExerciseBest;
 import com.liftlog.workout.domain.Workout;
 import com.liftlog.workout.domain.WorkoutRepository;
+import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -28,11 +34,11 @@ public class WorkoutService {
     private final UserRepository userRepository;
 
     @Transactional
-    public WorkoutDetail create(Long userId, WorkoutCommand command) {
+    public SavedWorkout create(Long userId, WorkoutCommand command) {
         Workout workout = Workout.create(
                 userRepository.getReferenceById(userId), command.performedAt(), command.memo(), command.durationMin());
         addExercises(userId, workout, command.exercises());
-        return WorkoutDetail.from(workoutRepository.save(workout));
+        return saved(userId, workoutRepository.save(workout));
     }
 
     public WorkoutDetail get(Long userId, Long workoutId) {
@@ -41,12 +47,12 @@ public class WorkoutService {
 
     /** 세션 정보와 종목, 세트를 요청 내용으로 전체 교체한다. */
     @Transactional
-    public WorkoutDetail update(Long userId, Long workoutId, WorkoutCommand command) {
+    public SavedWorkout update(Long userId, Long workoutId, WorkoutCommand command) {
         Workout workout = findOwned(userId, workoutId);
         workout.update(command.performedAt(), command.memo(), command.durationMin());
         workout.clearExercises();
         addExercises(userId, workout, command.exercises());
-        return WorkoutDetail.from(workout);
+        return saved(userId, workout);
     }
 
     @Transactional
@@ -63,6 +69,26 @@ public class WorkoutService {
         List<Workout> items = hasNext ? rows.subList(0, size) : rows;
         Long nextCursor = hasNext ? items.getLast().getId() : null;
         return new WorkoutPage(items.stream().map(WorkoutDetail::from).toList(), nextCursor);
+    }
+
+    /** 종목별 이번 기록 최고 무게가 이전 날짜까지의 최고 무게보다 높으면 개인 최고기록 갱신으로 본다. */
+    private SavedWorkout saved(Long userId, Workout workout) {
+        WorkoutDetail detail = WorkoutDetail.from(workout);
+        Map<Long, BigDecimal> previousBest = workoutRepository.findBestWeightsBefore(
+                        userId, workout.getPerformedAt(), workout.getId(),
+                        detail.exercises().stream().map(e -> e.exercise().id()).toList())
+                .stream()
+                .collect(Collectors.toMap(ExerciseBest::exerciseId, ExerciseBest::maxWeightKg));
+        List<NewRecord> newRecords = detail.exercises().stream()
+                .flatMap(e -> {
+                    BigDecimal best = e.sets().stream().map(SetDetail::weightKg).max(Comparator.naturalOrder()).orElseThrow();
+                    BigDecimal previous = previousBest.get(e.exercise().id());
+                    return previous != null && best.compareTo(previous) > 0
+                            ? Stream.of(new NewRecord(e.exercise().id(), e.exercise().name(), best, previous))
+                            : Stream.empty();
+                })
+                .toList();
+        return SavedWorkout.of(detail, newRecords);
     }
 
     private Workout findOwned(Long userId, Long workoutId) {

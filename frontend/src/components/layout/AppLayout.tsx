@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { Toaster } from '@/features/toast/Toaster'
 import { Footer } from './Footer'
 import { navItems } from './navItems'
 
@@ -30,6 +31,7 @@ export function AppLayout() {
         </main>
         <Footer className="pb-24 md:pb-6" />
       </div>
+      <Toaster />
 
       {/* 모바일: 하단 탭바 */}
       <nav className="fixed inset-x-0 bottom-0 grid grid-cols-5 gap-1 border-t border-slate-200 bg-white p-2 md:hidden dark:border-slate-800 dark:bg-slate-900">

@@ -21,7 +21,7 @@ describe('운동 기록 폼', () => {
       ...loggedIn(),
       http.post('/api/workouts', async ({ request }) => {
         body = (await request.json()) as WorkoutRequest
-        return HttpResponse.json({ id: 1 }, { status: 201 })
+        return HttpResponse.json({ id: 1, newRecords: [] }, { status: 201 })
       }),
       http.get('/api/workouts', () => HttpResponse.json({ items: [], nextCursor: null })),
     )
@@ -52,7 +52,7 @@ describe('운동 기록 폼', () => {
       ...loggedIn('LB'),
       http.post('/api/workouts', async ({ request }) => {
         body = (await request.json()) as WorkoutRequest
-        return HttpResponse.json({ id: 1 }, { status: 201 })
+        return HttpResponse.json({ id: 1, newRecords: [] }, { status: 201 })
       }),
       http.get('/api/workouts', () => HttpResponse.json({ items: [], nextCursor: null })),
     )
@@ -95,5 +95,54 @@ describe('운동 기록 폼', () => {
     renderRoute('/workouts/new')
 
     expect(await screen.findByLabelText('벤치프레스 1세트 무게')).toHaveValue(70)
+  })
+})
+
+describe('저장 알림', () => {
+  it('개인 최고기록을 갱신하면 종목과 증가량을 알린다', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...loggedIn('LB'),
+      http.post('/api/workouts', () =>
+        HttpResponse.json(
+          {
+            id: 1,
+            newRecords: [{ exerciseId: 1, exerciseName: '벤치프레스', weightKg: 100, previousBestKg: 95 }],
+          },
+          { status: 201 },
+        ),
+      ),
+      http.get('/api/workouts', () => HttpResponse.json({ items: [], nextCursor: null })),
+    )
+    renderRoute('/workouts/new')
+
+    await screen.findByRole('heading', { name: '운동 기록' })
+    await addExercise(user, '벤치프레스')
+    await screen.findByText('무게(lb)')
+    await user.type(screen.getByLabelText('벤치프레스 1세트 무게'), '220')
+    await user.type(screen.getByLabelText('벤치프레스 1세트 횟수'), '5')
+    await user.click(screen.getByRole('button', { name: '기록 저장' }))
+
+    const toast = await screen.findByText('개인 최고기록 갱신 · 벤치프레스')
+    expect(toast.parentElement).toHaveTextContent('220.5lb (이전 대비 +11.1lb)')
+  })
+
+  it('신기록이 없으면 저장 완료만 알린다', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...loggedIn(),
+      http.post('/api/workouts', () => HttpResponse.json({ id: 1, newRecords: [] }, { status: 201 })),
+      http.get('/api/workouts', () => HttpResponse.json({ items: [], nextCursor: null })),
+    )
+    renderRoute('/workouts/new')
+
+    await screen.findByRole('heading', { name: '운동 기록' })
+    await addExercise(user, '스쿼트')
+    await user.type(screen.getByLabelText('스쿼트 1세트 무게'), '100')
+    await user.type(screen.getByLabelText('스쿼트 1세트 횟수'), '5')
+    await user.click(screen.getByRole('button', { name: '기록 저장' }))
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: '기록 목록' })).toBeInTheDocument())
+    expect(await screen.findByText('기록을 저장했습니다.')).toBeInTheDocument()
   })
 })
