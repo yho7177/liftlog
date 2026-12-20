@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 10
     env:
       LIFTLOG_BASE_URL: https://healthlog1.vercel.app
+      LIFTLOG_API_URL: https://liftlog-api-wpvl.onrender.com
       # 로그인 화면에 공개된 데모 계정이므로 비밀 값으로 취급하지 않음
       DEMO_EMAIL: demo@healthlog.dev
       DEMO_PASSWORD: healthlog-demo
