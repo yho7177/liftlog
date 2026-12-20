@@ -57,7 +57,7 @@ flowchart LR
 
 ## 데모 계정 초기화
 
-- [`.github/workflows/demo-reset.yml`](../.github/workflows/demo-reset.yml): 매일 03:00 KST 실행, 수동 실행 지원
+- [`.github/workflows/demo-reset.yml`](../.github/workflows/demo-reset.yml): 매일 09:10 KST 실행 (유휴 중지 방지 핑 시작 직후, 서버 기동 상태에서 실행), 수동 실행 지원
 - [`scripts/reset_demo.py`](../scripts/reset_demo.py): 공개 API로 기존 기록 삭제 후 오늘 기준 최근 12주치 기록 재생성 (푸시·풀·하체·전신 분할, 주간 점진적 증량, 디로드 주간 포함)
 - 서버 내부 스케줄러 대신 외부 실행 방식 채택: 무료 인스턴스는 유휴 시 중지되어 내부 스케줄 실행 보장 불가
 - 실행 전 백엔드 `/actuator/health`를 직접 호출해 휴면 인스턴스 기동 완료(UP)까지 최대 5분 대기: Vercel 프록시 경유 첫 요청이 기동 중 게이트웨이 오류로 실패하는 문제 방지

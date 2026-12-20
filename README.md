@@ -3,7 +3,7 @@
 세트 단위 운동 기록과 기록 기반 성장 지표 시각화를 제공하는 운동 기록 대시보드.
 
 - 서비스: https://healthlog1.vercel.app
-- 데모 계정: `demo@healthlog.dev` / `healthlog-demo` (로그인 화면의 데모 버튼으로 바로 접속, 매일 03:00 KST 초기화)
+- 데모 계정: `demo@healthlog.dev` / `healthlog-demo` (로그인 화면의 데모 버튼으로 바로 접속, 매일 09:10 KST 초기화)
 - 무료 인스턴스 특성상 일정 시간 미사용 후 첫 접속 시 서버 기동에 최대 1분 소요
 
 ## 주요 기능
