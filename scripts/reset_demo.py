@@ -1,6 +1,6 @@
 """데모 계정 초기화: 기존 기록 삭제 후 오늘(Asia/Seoul) 기준 최근 12주치 기록 재생성.
 
-환경 변수: LIFTLOG_BASE_URL, DEMO_EMAIL, DEMO_PASSWORD
+환경 변수: LIFTLOG_BASE_URL, DEMO_EMAIL, DEMO_PASSWORD, LIFTLOG_API_URL(선택: 백엔드 직접 주소, 기동 대기용)
 표준 라이브러리만 사용 (GitHub Actions에서 별도 설치 없이 실행).
 """
 
@@ -8,6 +8,7 @@ import datetime
 import json
 import os
 import random
+import time
 import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -15,9 +16,11 @@ from zoneinfo import ZoneInfo
 BASE_URL = os.environ["LIFTLOG_BASE_URL"].rstrip("/")
 EMAIL = os.environ["DEMO_EMAIL"]
 PASSWORD = os.environ["DEMO_PASSWORD"]
+API_URL = os.environ.get("LIFTLOG_API_URL", "").rstrip("/")
 NICKNAME = "데모"
 WEEKS = 12
-TIMEOUT = 150  # 무료 인스턴스 기동 대기
+TIMEOUT = 150  # 요청당 응답 대기
+WAKE_DEADLINE = 300  # 휴면 인스턴스 기동 최대 대기(초)
 
 # 분할별 (종목, 시작 무게 kg, 주당 증가량, 세트, 횟수)
 PLAN = {
@@ -50,7 +53,27 @@ class Api:
                 return response.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as error:
             raw = error.read()
-            return error.code, json.loads(raw) if raw else None
+            try:
+                return error.code, json.loads(raw) if raw else None
+            except ValueError:  # 프록시·게이트웨이 오류 페이지(HTML 등)
+                return error.code, raw[:200].decode(errors="replace")
+
+
+def wake_backend():
+    """휴면 상태의 무료 인스턴스를 깨우고 /actuator/health가 UP이 될 때까지 대기."""
+    if not API_URL:
+        return
+    deadline = time.monotonic() + WAKE_DEADLINE
+    while True:
+        try:
+            with urllib.request.urlopen(API_URL + "/actuator/health", timeout=60) as response:
+                if b"UP" in response.read():
+                    return
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            pass
+        if time.monotonic() > deadline:
+            raise SystemExit(f"backend not ready within {WAKE_DEADLINE}s")
+        time.sleep(10)
 
 
 def plate(weight):
@@ -84,6 +107,7 @@ def build_workouts(today, rnd):
 
 
 def main():
+    wake_backend()
     api = Api()
     status, body = api.call("POST", "/api/auth/login", {"email": EMAIL, "password": PASSWORD})
     if status == 401:
