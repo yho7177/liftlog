@@ -50,10 +50,9 @@ flowchart LR
 
 ## 유휴 중지 방지
 
-- [`.github/workflows/keep-alive.yml`](../.github/workflows/keep-alive.yml): 09:00~21:00 KST 동안 10분 간격으로 백엔드 `/actuator/health` 호출
+- 외부 cron 서비스(cron-job.org)가 09:00~21:00 KST 동안 10분 간격으로 백엔드 `/actuator/health` 호출
 - Render 무료 인스턴스는 15분 무요청 시 중지되고 재기동에 약 1분 이상 소요: 주 사용 시간대 첫 요청 지연 제거
 - 시간대 제한으로 월 인스턴스 사용량을 무료 한도(750시간) 이내로 유지
-- 저장소 활동이 60일간 없으면 GitHub가 예약 워크플로를 비활성화하므로 장기 미사용 시 재활성화 필요
 
 ## 데모 계정 초기화
 
