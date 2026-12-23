@@ -1,4 +1,4 @@
-"""데모 계정 초기화: 기존 기록과 루틴 삭제 후 오늘(Asia/Seoul) 기준 최근 12주치 기록과 기본 루틴 재생성.
+"""데모 계정 초기화: 기존 기록, 루틴, 목표 삭제 후 오늘(Asia/Seoul) 기준 최근 12주치 기록과 기본 루틴, 목표 재생성.
 
 환경 변수: LIFTLOG_BASE_URL, DEMO_EMAIL, DEMO_PASSWORD, LIFTLOG_API_URL(선택: 백엔드 직접 주소, 기동 대기용)
 표준 라이브러리만 사용 (GitHub Actions에서 별도 설치 없이 실행).
@@ -36,6 +36,8 @@ PLAN = {
 SCHEDULE = [(0, "push"), (1, "pull"), (3, "legs"), (5, "full")]  # 월, 화, 목, 토
 DELOAD_WEEK = 7
 ROUTINES = {"push": "밀기 (가슴·어깨·삼두)", "pull": "당기기 (등·이두)", "legs": "하체"}
+WEEKLY_GOAL = 4
+EXERCISE_GOALS = {"벤치프레스": 80, "스쿼트": 110, "데드리프트": 115, "오버헤드 프레스": 50}  # 목표 중량 kg
 
 
 class Api:
@@ -164,6 +166,17 @@ def main():
         }
         status, body = api.call("POST", "/api/routines", request)
         assert status == 201, (status, body)
+
+    status, goals = api.call("GET", "/api/goals")
+    assert status == 200, (status, goals)
+    for goal in goals["exercises"]:
+        status, _ = api.call("DELETE", f"/api/goals/exercises/{goal['exerciseId']}")
+        assert status == 204, status
+    for exercise, target in EXERCISE_GOALS.items():
+        status, body = api.call("PUT", f"/api/goals/exercises/{ids[exercise]}", {"targetWeightKg": target})
+        assert status == 204, (status, body)
+    status, body = api.call("PUT", "/api/goals/weekly", {"targetCount": WEEKLY_GOAL})
+    assert status == 204, (status, body)
 
     print(f"deleted={deleted} created={len(workouts)} today={today}")
 
