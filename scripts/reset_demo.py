@@ -1,4 +1,4 @@
-"""데모 계정 초기화: 기존 기록 삭제 후 오늘(Asia/Seoul) 기준 최근 12주치 기록 재생성.
+"""데모 계정 초기화: 기존 기록과 루틴 삭제 후 오늘(Asia/Seoul) 기준 최근 12주치 기록과 기본 루틴 재생성.
 
 환경 변수: LIFTLOG_BASE_URL, DEMO_EMAIL, DEMO_PASSWORD, LIFTLOG_API_URL(선택: 백엔드 직접 주소, 기동 대기용)
 표준 라이브러리만 사용 (GitHub Actions에서 별도 설치 없이 실행).
@@ -35,6 +35,7 @@ PLAN = {
 }
 SCHEDULE = [(0, "push"), (1, "pull"), (3, "legs"), (5, "full")]  # 월, 화, 목, 토
 DELOAD_WEEK = 7
+ROUTINES = {"push": "밀기 (가슴·어깨·삼두)", "pull": "당기기 (등·이두)", "legs": "하체"}
 
 
 class Api:
@@ -132,6 +133,12 @@ def main():
         if not cursor:
             break
 
+    status, routines = api.call("GET", "/api/routines")
+    assert status == 200, (status, routines)
+    for routine in routines:
+        status, _ = api.call("DELETE", f"/api/routines/{routine['id']}")
+        assert status == 204, status
+
     _, exercises = api.call("GET", "/api/exercises")
     ids = {e["name"]: e["id"] for e in exercises if not e["custom"]}
     today = datetime.datetime.now(ZoneInfo("Asia/Seoul")).date()
@@ -146,6 +153,16 @@ def main():
         if memo:
             request["memo"] = memo
         status, body = api.call("POST", "/api/workouts", request)
+        assert status == 201, (status, body)
+
+    for kind, name in ROUTINES.items():
+        request = {
+            "name": name,
+            "exercises": [{"exerciseId": ids[exercise],
+                           "sets": [{"weightKg": plate(base + step * (WEEKS - 1)), "reps": reps}] * sets}
+                          for exercise, base, step, sets, reps in PLAN[kind]],
+        }
+        status, body = api.call("POST", "/api/routines", request)
         assert status == 201, (status, body)
 
     print(f"deleted={deleted} created={len(workouts)} today={today}")
