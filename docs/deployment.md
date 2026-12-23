@@ -44,7 +44,7 @@ flowchart LR
 
 ## 배포 파이프라인
 
-- `main` 푸시 → GitHub Actions CI(빌드, 테스트) 통과 후 Render 자동 배포 (`autoDeployTrigger: checksPass`, `backend/**` 변경 시에만)
+- `main` 푸시 → GitHub Actions CI(빌드, 테스트)와 E2E(Docker Compose 전체 스택 + Playwright) 통과 후 Render 자동 배포 (`autoDeployTrigger: checksPass`, `backend/**` 변경 시에만)
 - Vercel: `main` 푸시마다 프로덕션 배포, PR마다 프리뷰 배포
 - 스키마 변경은 애플리케이션 기동 시 Flyway 마이그레이션으로 반영
 
