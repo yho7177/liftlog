@@ -107,6 +107,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 내 목표와 달성 현황 (이번 주 운동 횟수, 종목별 최고 무게) */
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/exercises/{exerciseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 종목별 목표 중량 설정 (이미 있으면 변경) */
+        put: operations["setExerciseGoal"];
+        post?: never;
+        /** 종목별 목표 중량 삭제 */
+        delete: operations["deleteExerciseGoal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 주간 운동 횟수 목표 설정 */
+        put: operations["setWeekly"];
+        post?: never;
+        /** 주간 운동 횟수 목표 해제 */
+        delete: operations["clearWeekly"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -292,6 +345,18 @@ export interface components {
             exerciseId: number;
             sets: components["schemas"]["SetRequest"][];
         };
+        ExerciseGoalProgress: {
+            /** Format: date */
+            achievedAt: string | null;
+            bestWeightKg: number | null;
+            /** Format: int64 */
+            exerciseId: number;
+            exerciseName: string;
+            targetWeightKg: number;
+        };
+        ExerciseGoalRequest: {
+            targetWeightKg: number;
+        };
         ExerciseInfo: {
             /** @enum {string} */
             bodyPart: "CHEST" | "BACK" | "SHOULDERS" | "LEGS" | "ARMS" | "CORE" | "CARDIO" | "FULL_BODY";
@@ -307,6 +372,10 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        GoalOverview: {
+            exercises: components["schemas"]["ExerciseGoalProgress"][];
+            weekly: components["schemas"]["WeeklyGoal"] | null;
         };
         HeatmapDay: {
             /** Format: date */
@@ -431,6 +500,18 @@ export interface components {
             /** Format: date */
             periodStart: string;
             volumeKg: number;
+        };
+        WeeklyGoal: {
+            /** Format: int64 */
+            currentCount: number;
+            /** Format: int32 */
+            targetCount: number;
+            /** Format: date */
+            weekStart: string;
+        };
+        WeeklyGoalRequest: {
+            /** Format: int32 */
+            targetCount: number;
         };
         WorkoutDetail: {
             /** Format: int32 */
@@ -623,6 +704,110 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProgressPoint"][];
                 };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalOverview"];
+                };
+            };
+        };
+    };
+    setExerciseGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteExerciseGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setWeekly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    clearWeekly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -16,6 +16,7 @@ export const queryKeys = {
     list: () => ['routines', 'list'] as const,
     detail: (id: number) => ['routines', 'detail', id] as const,
   },
+  goals: ['goals'] as const,
   stats: {
     all: ['stats'] as const,
     summary: (range: DateRange) => ['stats', 'summary', range] as const,

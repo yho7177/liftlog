@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { GoalCard } from '@/features/goal/GoalCard'
 import { ActivityHeatmap } from '@/features/stats/ActivityHeatmap'
 import { BodyPartChart } from '@/features/stats/BodyPartChart'
 import { last30Days, thisMonth } from '@/features/stats/ranges'
@@ -27,6 +28,7 @@ export function DashboardPage() {
       </div>
       {summary.isError && <p className="text-sm text-rose-600">요약을 불러오지 못했습니다.</p>}
       <SummaryCards summary={summary.data} unit={unit} />
+      <GoalCard unit={unit} />
       <div className="grid gap-4 lg:grid-cols-5">
         <VolumeChart today={today} unit={unit} className="lg:col-span-3" />
         <BodyPartChart range={last30Days(today)} unit={unit} className="lg:col-span-2" />

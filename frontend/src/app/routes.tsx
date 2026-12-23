@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { GuestOnly, RequireAuth } from '@/features/auth/RouteGuards'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ExerciseDetailPage } from '@/pages/ExerciseDetailPage'
+import { GoalsPage } from '@/pages/GoalsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RoutineFormPage } from '@/pages/RoutineFormPage'
@@ -35,6 +36,7 @@ export const routes: RouteObject[] = [
           { path: 'routines/:id', element: <RoutineFormPage /> },
           { path: 'exercises', element: <ExerciseDetailPage /> },
           { path: 'exercises/:id', element: <ExerciseDetailPage /> },
+          { path: 'goals', element: <GoalsPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
       },

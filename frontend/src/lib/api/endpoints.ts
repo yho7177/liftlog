@@ -4,6 +4,8 @@ import type {
   BodyPartShare,
   CreateExerciseRequest,
   Exercise,
+  ExerciseGoalRequest,
+  GoalOverview,
   HeatmapDay,
   LoginRequest,
   ProgressPoint,
@@ -16,6 +18,7 @@ import type {
   UpdateUserRequest,
   User,
   VolumePoint,
+  WeeklyGoalRequest,
   Workout,
   WorkoutPage,
   WorkoutRequest,
@@ -61,6 +64,15 @@ export const routineApi = {
   create: (body: RoutineRequest) => api<Routine>('/api/routines', { method: 'POST', body }),
   update: (id: number, body: RoutineRequest) => api<Routine>(`/api/routines/${id}`, { method: 'PUT', body }),
   remove: (id: number) => api<void>(`/api/routines/${id}`, { method: 'DELETE' }),
+}
+
+export const goalApi = {
+  overview: () => api<GoalOverview>('/api/goals'),
+  setWeekly: (body: WeeklyGoalRequest) => api<void>('/api/goals/weekly', { method: 'PUT', body }),
+  clearWeekly: () => api<void>('/api/goals/weekly', { method: 'DELETE' }),
+  setExercise: (exerciseId: number, body: ExerciseGoalRequest) =>
+    api<void>(`/api/goals/exercises/${exerciseId}`, { method: 'PUT', body }),
+  removeExercise: (exerciseId: number) => api<void>(`/api/goals/exercises/${exerciseId}`, { method: 'DELETE' }),
 }
 
 export const statsApi = {

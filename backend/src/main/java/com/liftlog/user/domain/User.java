@@ -36,6 +36,9 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, length = 2)
     private Unit unit;
 
+    /** 주간 목표 운동 횟수. 목표가 없으면 null. */
+    private Integer weeklyWorkoutGoal;
+
     private User(String email, String passwordHash, String nickname) {
         this.email = email;
         this.passwordHash = passwordHash;
@@ -54,5 +57,13 @@ public class User extends BaseTimeEntity {
         if (unit != null) {
             this.unit = unit;
         }
+    }
+
+    public void setWeeklyWorkoutGoal(int targetCount) {
+        this.weeklyWorkoutGoal = targetCount;
+    }
+
+    public void clearWeeklyWorkoutGoal() {
+        this.weeklyWorkoutGoal = null;
     }
 }

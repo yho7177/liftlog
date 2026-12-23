@@ -13,6 +13,7 @@
 - **개인 최고기록 알림**: 저장 시 종목별 최고 무게 갱신 여부를 서버에서 판정해 토스트로 표시
 - **휴식 타이머**: 세트 완료 체크 시 자동 시작, ±15초 조절, 종료 시 진동·브라우저 알림. 종료 시각 기준 계산으로 백그라운드 탭과 새로고침에도 정확
 - **루틴 템플릿**: 자주 하는 종목과 세트 구성을 저장해 한 번에 불러오기. 작성 중인 기록을 루틴으로 저장, 무게 미지정 세트 지원
+- **목표 설정**: 주간 운동 횟수와 종목별 목표 중량 설정, 대시보드에 달성률 표시. 목표 중량은 역대 최고 무게와 비교하고 최초 달성일 표시
 - **대시보드**: 이번 달 운동 횟수, 총 볼륨, 연속 운동일, 최근 개인 최고기록(PR) 요약
 - **시각화**: 주간/월간 볼륨 추이, 최근 30일 부위별 볼륨 비중, 연간 활동 히트맵
 - **종목별 성장 추이**: 최고 무게와 추정 1RM(Epley) 라인 차트, 1개월/3개월/1년 조회
@@ -60,6 +61,8 @@ flowchart LR
 | 배포 출처 | Vercel rewrite로 `/api/*`를 백엔드에 프록시 | 단일 출처로 Refresh 쿠키를 퍼스트파티(`SameSite=Lax`)로 유지, 서드파티 쿠키 차단 영향 제거 |
 | 루틴과 기록의 관계 | 참조 없이 루틴 내용을 기록 폼에 복사 | 루틴 수정, 삭제가 과거 기록에 영향을 주지 않음 |
 | 루틴 불러오기 | 작성 중인 기록 뒤에 추가 | 입력 중인 내용 덮어쓰기 방지 |
+| 목표 달성률 계산 | 달성 여부를 저장하지 않고 조회 시 기록에서 집계 | 기록 수정, 삭제 시에도 달성률과 달성일이 항상 기록과 일치 |
+| 목표 설정 API | 종목 ID 기준 `PUT`, `DELETE` (멱등) | 종목당 목표 1개를 URL로 보장, 재시도에도 같은 결과 |
 | PWA 캐시 범위 | 정적 파일만 사전 캐시, API 응답 제외 | 공용 기기에 개인 기록이 남는 문제와 오래된 통계 표시 방지 |
 | 서비스 워커 갱신 | 자동 새로고침 대신 안내 후 사용자 선택 | 운동 기록 작성 중 화면이 초기화되는 상황 방지 |
 | 네트워크 오류와 세션 만료 구분 | 토큰 재발급이 네트워크 오류로 실패하면 로그아웃하지 않고 연결 오류 화면 표시, 연결 복구 시 자동 재시도 | 오프라인 실행 시 로그인 화면으로 이동하는 문제 제거 |
@@ -76,6 +79,7 @@ flowchart LR
 | 종목 | `GET /api/exercises?q=&bodyPart=` `POST /api/exercises` `GET /api/exercises/{id}/progress?range=` |
 | 운동 기록 | `GET /api/workouts?cursor=&size=` `POST /api/workouts` `GET` `PUT` `DELETE /api/workouts/{id}` |
 | 루틴 | `GET /api/routines` `POST /api/routines` `GET` `PUT` `DELETE /api/routines/{id}` |
+| 목표 | `GET /api/goals` `PUT` `DELETE /api/goals/weekly` `PUT` `DELETE /api/goals/exercises/{exerciseId}` |
 | 통계 | `GET /api/stats/summary` `GET /api/stats/volume?period=` `GET /api/stats/body-parts` `GET /api/stats/heatmap?year=` |
 
 전체 명세: [docs/openapi.yaml](docs/openapi.yaml), 실행 중 Swagger UI `/swagger-ui.html`

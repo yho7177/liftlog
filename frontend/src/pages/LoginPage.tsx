@@ -74,7 +74,7 @@ export function LoginPage() {
           <dd className="font-mono select-all">{DEMO_ACCOUNT.email}</dd>
           <dt className="text-slate-500 dark:text-slate-400">비밀번호</dt>
           <dd className="font-mono select-all">{DEMO_ACCOUNT.password}</dd>
-          <dd className="col-span-2 pt-1 text-slate-500 dark:text-slate-400">데모 데이터는 매일 새벽 3시에 초기화됩니다.</dd>
+          <dd className="col-span-2 pt-1 text-slate-500 dark:text-slate-400">데모 데이터는 매일 오전 9시 10분에 초기화됩니다.</dd>
         </dl>
       </form>
     </AuthLayout>

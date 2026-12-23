@@ -22,6 +22,11 @@ export type NewRecord = Schemas['NewRecord']
 export type Routine = Schemas['RoutineDetail']
 export type RoutineRequest = Schemas['RoutineRequest']
 
+export type GoalOverview = Schemas['GoalOverview']
+export type ExerciseGoalProgress = Schemas['ExerciseGoalProgress']
+export type WeeklyGoalRequest = Schemas['WeeklyGoalRequest']
+export type ExerciseGoalRequest = Schemas['ExerciseGoalRequest']
+
 export type StatsSummary = Schemas['Summary']
 export type VolumePoint = Schemas['VolumePoint']
 export type BodyPartShare = Schemas['BodyPartShare']
