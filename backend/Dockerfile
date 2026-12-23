@@ -1,9 +1,9 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
 COPY . .
 RUN ./gradlew bootJar --no-daemon -x test
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 # 0.1 CPU, 512MB 인스턴스 기준: 직렬 GC, 스레드 스택 축소로 메모리와 기동 시간 절감
