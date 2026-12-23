@@ -6,8 +6,13 @@ import com.liftlog.exercise.domain.ExerciseRepository;
 import com.liftlog.global.error.BusinessException;
 import com.liftlog.global.error.ErrorCode;
 import com.liftlog.user.domain.UserRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +43,18 @@ public class ExerciseService {
         return exerciseRepository.findById(exerciseId)
                 .filter(e -> e.isAccessibleBy(userId))
                 .orElseThrow(() -> new BusinessException(ErrorCode.EXERCISE_NOT_FOUND));
+    }
+
+    /** 여러 종목을 한 번에 조회한다. 하나라도 쓸 수 없는 종목이면 예외. */
+    public Map<Long, Exercise> getAllAccessible(Long userId, Collection<Long> exerciseIds) {
+        Set<Long> ids = Set.copyOf(exerciseIds);
+        Map<Long, Exercise> exercises = exerciseRepository.findAllById(ids).stream()
+                .filter(e -> e.isAccessibleBy(userId))
+                .collect(Collectors.toMap(Exercise::getId, Function.identity()));
+        if (exercises.size() != ids.size()) {
+            throw new BusinessException(ErrorCode.EXERCISE_NOT_FOUND);
+        }
+        return exercises;
     }
 
     private static String likePattern(String keyword) {

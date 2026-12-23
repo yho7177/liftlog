@@ -116,7 +116,7 @@ paths:
       tags:
       - exercise
     post:
-      operationId: create_1
+      operationId: create_2
       requestBody:
         content:
           application/json:
@@ -175,7 +175,7 @@ paths:
       tags:
       - user
     patch:
-      operationId: update_1
+      operationId: update_2
       requestBody:
         content:
           application/json:
@@ -192,6 +192,99 @@ paths:
       summary: "닉네임, 단위 변경"
       tags:
       - user
+  /api/routines:
+    get:
+      operationId: list_1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoutineDetail"
+          description: OK
+      summary: 내 루틴 전체 (이름순)
+      tags:
+      - routine
+    post:
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDetail"
+          description: Created
+      summary: 루틴 저장 (종목 + 세트 일괄)
+      tags:
+      - routine
+  /api/routines/{id}:
+    delete:
+      operationId: delete_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+      summary: 루틴 삭제
+      tags:
+      - routine
+    get:
+      operationId: get_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDetail"
+          description: OK
+      summary: 루틴 상세
+      tags:
+      - routine
+    put:
+      operationId: update_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDetail"
+          description: OK
+      summary: 루틴 전체 수정
+      tags:
+      - routine
   /api/stats/body-parts:
     get:
       operationId: bodyParts
@@ -609,6 +702,99 @@ components:
       - date
       - estimatedOneRepMaxKg
       - maxWeightKg
+    RoutineDetail:
+      type: object
+      properties:
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineExerciseDetail"
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+      required:
+      - exercises
+      - id
+      - name
+    RoutineExerciseDetail:
+      type: object
+      properties:
+        exercise:
+          $ref: "#/components/schemas/ExerciseInfo"
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineSetDetail"
+      required:
+      - exercise
+      - sets
+    RoutineExerciseRequest:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+          format: int64
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineSetRequest"
+          maxItems: 50
+          minItems: 0
+      required:
+      - exerciseId
+      - sets
+    RoutineRequest:
+      type: object
+      properties:
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineExerciseRequest"
+          maxItems: 30
+          minItems: 0
+        name:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - exercises
+      - name
+    RoutineSetDetail:
+      type: object
+      properties:
+        reps:
+          type: integer
+          format: int32
+        setNo:
+          type: integer
+          format: int32
+        weightKg:
+          type:
+          - number
+          - "null"
+      required:
+      - reps
+      - setNo
+      - weightKg
+    RoutineSetRequest:
+      type: object
+      properties:
+        reps:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+          maximum: 1000
+        weightKg:
+          type:
+          - number
+          - "null"
+          description: 목표 무게. 생략하면 기록할 때 입력
+          maximum: 9999.99
+          minimum: 0
+      required:
+      - reps
     SavedWorkout:
       type: object
       properties:

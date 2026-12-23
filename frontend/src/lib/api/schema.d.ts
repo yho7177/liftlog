@@ -83,7 +83,7 @@ export interface paths {
         get: operations["search"];
         put?: never;
         /** 내 종목 추가 */
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -122,7 +122,44 @@ export interface paths {
         options?: never;
         head?: never;
         /** 닉네임, 단위 변경 */
-        patch: operations["update_1"];
+        patch: operations["update_2"];
+        trace?: never;
+    };
+    "/api/routines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 내 루틴 전체 (이름순) */
+        get: operations["list_1"];
+        put?: never;
+        /** 루틴 저장 (종목 + 세트 일괄) */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/routines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 루틴 상세 */
+        get: operations["get_1"];
+        /** 루틴 전체 수정 */
+        put: operations["update_1"];
+        post?: never;
+        /** 루틴 삭제 */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/stats/body-parts": {
@@ -301,6 +338,38 @@ export interface components {
             date: string;
             estimatedOneRepMaxKg: number;
             maxWeightKg: number;
+        };
+        RoutineDetail: {
+            exercises: components["schemas"]["RoutineExerciseDetail"][];
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        RoutineExerciseDetail: {
+            exercise: components["schemas"]["ExerciseInfo"];
+            sets: components["schemas"]["RoutineSetDetail"][];
+        };
+        RoutineExerciseRequest: {
+            /** Format: int64 */
+            exerciseId: number;
+            sets: components["schemas"]["RoutineSetRequest"][];
+        };
+        RoutineRequest: {
+            exercises: components["schemas"]["RoutineExerciseRequest"][];
+            name: string;
+        };
+        RoutineSetDetail: {
+            /** Format: int32 */
+            reps: number;
+            /** Format: int32 */
+            setNo: number;
+            weightKg: number | null;
+        };
+        RoutineSetRequest: {
+            /** Format: int32 */
+            reps: number;
+            /** @description 목표 무게. 생략하면 기록할 때 입력 */
+            weightKg?: number | null;
         };
         SavedWorkout: {
             /** Format: int32 */
@@ -509,7 +578,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -577,7 +646,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -598,6 +667,118 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
                 };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetail"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetail"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetail"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetail"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

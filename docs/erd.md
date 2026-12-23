@@ -11,6 +11,10 @@ erDiagram
     exercises ||--o{ workout_exercises : "사용됨"
     workout_exercises ||--|{ workout_sets : "세트"
     users ||--o{ refresh_tokens : "세션"
+    users ||--o{ routines : "루틴"
+    routines ||--|{ routine_exercises : "포함"
+    exercises ||--o{ routine_exercises : "사용됨"
+    routine_exercises ||--|{ routine_sets : "세트"
 
     users {
         bigint id PK
@@ -57,6 +61,26 @@ erDiagram
         numeric weight_kg
         int reps
     }
+    routines {
+        bigint id PK
+        bigint user_id FK
+        varchar name "사용자별 유일"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    routine_exercises {
+        bigint id PK
+        bigint routine_id FK
+        bigint exercise_id FK
+        int order_no
+    }
+    routine_sets {
+        bigint id PK
+        bigint routine_exercise_id FK
+        int set_no
+        numeric weight_kg "NULL이면 무게 미지정"
+        int reps
+    }
 ```
 
 ## 설계 결정
@@ -68,3 +92,4 @@ erDiagram
 - 세션, 종목, 세트를 단일 요청, 단일 트랜잭션으로 저장
 - 종목, 세트 순번 유니크 제약은 `DEFERRABLE INITIALLY DEFERRED`: 전체 교체 시 삭제 전 삽입 순서와 무관하게 커밋 시점에 검증
 - Refresh 토큰은 원문 대신 SHA-256 해시 저장, 재발급 시 회전
+- 루틴은 기록과 같은 3단 구조의 별도 테이블로 분리, 기록에서 루틴을 참조하지 않아 루틴 변경과 삭제가 기존 기록에 영향 없음

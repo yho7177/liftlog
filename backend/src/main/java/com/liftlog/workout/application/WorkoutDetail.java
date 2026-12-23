@@ -22,7 +22,7 @@ public record WorkoutDetail(
 
     public record ExerciseInfo(Long id, String name, BodyPart bodyPart, boolean custom) {
 
-        static ExerciseInfo from(Exercise e) {
+        public static ExerciseInfo from(Exercise e) {
             return new ExerciseInfo(e.getId(), e.getName(), e.getBodyPart(), e.isCustom());
         }
     }

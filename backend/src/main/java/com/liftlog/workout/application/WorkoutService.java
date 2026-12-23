@@ -1,7 +1,7 @@
 package com.liftlog.workout.application;
 
+import com.liftlog.exercise.application.ExerciseService;
 import com.liftlog.exercise.domain.Exercise;
-import com.liftlog.exercise.domain.ExerciseRepository;
 import com.liftlog.global.error.BusinessException;
 import com.liftlog.global.error.ErrorCode;
 import com.liftlog.user.domain.UserRepository;
@@ -15,8 +15,6 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkoutService {
 
     private final WorkoutRepository workoutRepository;
-    private final ExerciseRepository exerciseRepository;
+    private final ExerciseService exerciseService;
     private final UserRepository userRepository;
 
     @Transactional
@@ -103,13 +101,8 @@ public class WorkoutService {
     }
 
     private void addExercises(Long userId, Workout workout, List<ExerciseEntry> entries) {
-        Set<Long> ids = entries.stream().map(ExerciseEntry::exerciseId).collect(Collectors.toSet());
-        Map<Long, Exercise> exercises = exerciseRepository.findAllById(ids).stream()
-                .filter(e -> e.isAccessibleBy(userId))
-                .collect(Collectors.toMap(Exercise::getId, Function.identity()));
-        if (exercises.size() != ids.size()) {
-            throw new BusinessException(ErrorCode.EXERCISE_NOT_FOUND);
-        }
+        Map<Long, Exercise> exercises = exerciseService.getAllAccessible(
+                userId, entries.stream().map(ExerciseEntry::exerciseId).toList());
         entries.forEach(entry -> workout.addExercise(exercises.get(entry.exerciseId()), entry.sets()));
     }
 }

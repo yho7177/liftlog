@@ -5,6 +5,8 @@ import { DashboardPage } from '@/pages/DashboardPage'
 import { ExerciseDetailPage } from '@/pages/ExerciseDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RoutineFormPage } from '@/pages/RoutineFormPage'
+import { RoutinesPage } from '@/pages/RoutinesPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignupPage } from '@/pages/SignupPage'
 import { WorkoutFormPage } from '@/pages/WorkoutFormPage'
@@ -28,6 +30,9 @@ export const routes: RouteObject[] = [
           { path: 'workouts', element: <WorkoutsPage /> },
           { path: 'workouts/new', element: <WorkoutFormPage /> },
           { path: 'workouts/:id', element: <WorkoutFormPage /> },
+          { path: 'routines', element: <RoutinesPage /> },
+          { path: 'routines/new', element: <RoutineFormPage /> },
+          { path: 'routines/:id', element: <RoutineFormPage /> },
           { path: 'exercises', element: <ExerciseDetailPage /> },
           { path: 'exercises/:id', element: <ExerciseDetailPage /> },
           { path: 'settings', element: <SettingsPage /> },

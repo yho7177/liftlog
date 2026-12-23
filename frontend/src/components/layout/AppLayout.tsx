@@ -6,7 +6,7 @@ import { Footer } from './Footer'
 import { navItems } from './navItems'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-1 py-2 text-xs md:px-3 md:text-sm font-medium transition-colors ${
+  `rounded-lg py-2 text-xs md:px-3 md:text-sm font-medium transition-colors ${
     isActive
       ? 'bg-indigo-600 text-white'
       : 'text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -38,7 +38,7 @@ export function AppLayout() {
       <Toaster />
 
       {/* 모바일: 하단 탭바 */}
-      <nav className="fixed inset-x-0 bottom-0 grid h-14 grid-cols-5 items-center gap-1 border-t border-slate-200 bg-white px-2 md:hidden dark:border-slate-800 dark:bg-slate-900">
+      <nav className="fixed inset-x-0 bottom-0 grid h-14 grid-cols-6 items-center gap-0.5 border-t border-slate-200 bg-white px-2 md:hidden dark:border-slate-800 dark:bg-slate-900">
         {navItems.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
             <span className="block truncate text-center">{item.label}</span>

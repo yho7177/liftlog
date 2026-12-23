@@ -7,6 +7,8 @@ import type {
   HeatmapDay,
   LoginRequest,
   ProgressPoint,
+  Routine,
+  RoutineRequest,
   SavedWorkout,
   SignupRequest,
   StatsSummary,
@@ -51,6 +53,14 @@ export const workoutApi = {
   update: (id: number, body: WorkoutRequest) =>
     api<SavedWorkout>(`/api/workouts/${id}`, { method: 'PUT', body }),
   remove: (id: number) => api<void>(`/api/workouts/${id}`, { method: 'DELETE' }),
+}
+
+export const routineApi = {
+  list: () => api<Routine[]>('/api/routines'),
+  get: (id: number) => api<Routine>(`/api/routines/${id}`),
+  create: (body: RoutineRequest) => api<Routine>('/api/routines', { method: 'POST', body }),
+  update: (id: number, body: RoutineRequest) => api<Routine>(`/api/routines/${id}`, { method: 'PUT', body }),
+  remove: (id: number) => api<void>(`/api/routines/${id}`, { method: 'DELETE' }),
 }
 
 export const statsApi = {
