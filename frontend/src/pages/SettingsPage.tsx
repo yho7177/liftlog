@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
 import { useAuthActions } from '@/features/auth/useAuthActions'
+import { InstallCard } from '@/features/pwa/InstallCard'
 import { SegmentedControl } from '@/features/stats/SegmentedControl'
 import { formatRemaining, REST_PRESETS, useRestTimer } from '@/features/rest-timer/restTimerStore'
 import { useThemeStore, type ThemePreference } from '@/features/theme/themeStore'
@@ -128,6 +129,8 @@ export function SettingsPage() {
         </div>
         <SegmentedControl label="테마" value={theme} options={THEME_OPTIONS} onChange={setTheme} />
       </Card>
+
+      <InstallCard />
 
       <Card className="flex items-center justify-between">
         <h2 className="font-semibold">로그아웃</h2>

@@ -41,7 +41,8 @@ export function refreshAccessToken(): Promise<string | null> {
       useAuthStore.getState().setAccessToken(accessToken)
       return accessToken
     } catch {
-      useAuthStore.getState().clear()
+      // 네트워크 오류는 세션 만료가 아니므로 로그아웃시키지 않는다
+      useAuthStore.getState().connectionFailed()
       return null
     } finally {
       refreshing = null

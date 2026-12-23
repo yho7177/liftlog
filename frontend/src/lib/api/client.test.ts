@@ -51,6 +51,17 @@ describe('api client', () => {
     expect(useAuthStore.getState().status).toBe('anonymous')
   })
 
+  it('네트워크 오류로 재발급하지 못하면 로그아웃시키지 않는다', async () => {
+    useAuthStore.getState().setAccessToken('expired')
+    server.use(
+      http.post('/api/auth/refresh', () => HttpResponse.error()),
+      http.get('/api/me', () => HttpResponse.json({ code: 'UNAUTHORIZED' }, { status: 401 })),
+    )
+
+    await expect(api('/api/me')).rejects.toBeInstanceOf(ApiError)
+    expect(useAuthStore.getState().status).toBe('authenticated')
+  })
+
   it('에러 응답의 코드와 필드 에러를 ApiError로 전달한다', async () => {
     server.use(
       http.post('/api/workouts', () =>

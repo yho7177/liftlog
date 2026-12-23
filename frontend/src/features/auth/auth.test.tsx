@@ -30,6 +30,18 @@ describe('인증', () => {
     expect(useAuthStore.getState().accessToken).toBe('restored')
   })
 
+  it('오프라인으로 열면 로그인 대신 연결 오류를 보여주고, 연결되면 세션을 복구한다', async () => {
+    server.use(http.post('/api/auth/refresh', () => HttpResponse.error()))
+    const { router } = renderRoute('/settings')
+    expect(await screen.findByText('서버에 연결할 수 없습니다')).toBeInTheDocument()
+
+    server.use(http.post('/api/auth/refresh', () => HttpResponse.json({ accessToken: 'restored', expiresIn: 1800 })))
+    window.dispatchEvent(new Event('online'))
+
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/settings')
+  })
+
   it('입력값을 검증하고, 로그인에 성공하면 원래 가려던 페이지로 이동한다', async () => {
     const user = userEvent.setup()
     server.use(

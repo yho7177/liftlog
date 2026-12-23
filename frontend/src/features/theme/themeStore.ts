@@ -17,6 +17,9 @@ export const useThemeStore = create<ThemeState>()(
   }),
 )
 
+/** body 배경색(slate-50 / slate-950)과 동일 */
+const THEME_COLORS = { light: '#f8fafc', dark: '#020617' } as const
+
 const darkQuery = () => window.matchMedia?.('(prefers-color-scheme: dark)')
 
 export function resolveTheme(preference: ThemePreference): 'light' | 'dark' {
@@ -28,6 +31,8 @@ function apply(preference: ThemePreference) {
   const theme = resolveTheme(preference)
   document.documentElement.classList.toggle('dark', theme === 'dark')
   document.documentElement.style.colorScheme = theme
+  // 설치된 앱의 상태 표시줄 색
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
 }
 
 /** 저장된 설정과 OS 설정 변경을 <html> 클래스에 반영한다. */

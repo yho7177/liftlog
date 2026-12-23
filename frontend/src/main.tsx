@@ -5,14 +5,18 @@ import { RouterProvider } from 'react-router'
 import { queryClient } from '@/app/queryClient'
 import { router } from '@/app/router'
 import { initTheme } from '@/features/theme/themeStore'
+import { listenInstallPrompt } from '@/features/pwa/installPrompt'
+import { UpdatePrompt } from '@/features/pwa/UpdatePrompt'
 import './index.css'
 
 initTheme()
+listenInstallPrompt()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <UpdatePrompt />
     </QueryClientProvider>
   </StrictMode>,
 )
